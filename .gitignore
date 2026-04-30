@@ -5,3 +5,7 @@ dist/
 .env
 .env.local
 .vite/
+
+# Codex runtime state in per-folder CODEX_HOME — only config.toml is tracked.
+**/.codex/*
+!**/.codex/config.toml
