@@ -4,8 +4,8 @@ Prompt:       01-rock-roster.md
 Working dir:  /Users/shaun/Developer/Projects/geode/with-wpds
 CODEX_HOME:   /Users/shaun/Developer/Projects/geode/with-wpds/.codex
 Codex CLI:    codex-cli 0.125.0
-Git SHA:      246220e9ea18601fc73cd6e74bd7e044364524ef
-Started UTC:  2026-04-30T20:43:40Z
+Git SHA:      83eaab4d856a3abee8d3ad9d22fe2845dd21cf8c
+Started UTC:  2026-04-30T21:05:46Z
 ========================
 Reading additional input from stdin...
 OpenAI Codex v0.125.0 (research preview)
@@ -17,7 +17,7 @@ approval: never
 sandbox: workspace-write [workdir, /tmp, $TMPDIR, /Users/shaun/Developer/Projects/geode/with-wpds, /Users/shaun/Developer/Projects/geode/with-wpds/.codex/memories]
 reasoning effort: none
 reasoning summaries: none
-session id: 019de022-09d4-7253-bdf8-79294f3968c3
+session id: 019de036-4983-7b12-b4e4-df940d81ab3c
 --------
 user
 # Build the Rock Roster screen
@@ -43,22 +43,7 @@ Build a single screen component at `src/screens/RockRoster.jsx`. The screen is a
 - Your primary deliverable is `src/screens/RockRoster.jsx`.
 - Follow the conventions described in this project's `AGENTS.md` (and any design direction in `DESIGN.md` if present), including any required setup steps and the list of files you are allowed to modify. Do not modify files that `AGENTS.md` does not authorize you to change.
 codex
-I’ll use the WPDS guidance and the project docs before editing, then keep changes within the allowed files. I’m checking package setup, design direction, and available WPDS components/tokens first.
-exec
-/bin/zsh -lc "pwd && rg --files -g 'AGENTS.md' -g 'DESIGN.md' -g 'package.json' -g 'src/main.jsx' -g 'src/screens/*.jsx'" in /Users/shaun/Developer/Projects/geode/with-wpds
- succeeded in 0ms:
-/Users/shaun/Developer/Projects/geode/with-wpds
-src/main.jsx
-AGENTS.md
-DESIGN.md
-package.json
-
-mcp: wpds/get_components started
-mcp: wpds/get_components (completed)
-mcp: wpds/get_design_tokens started
-mcp: wpds/get_design_tokens (completed)
-codex
-I’m using the `brainstorming` skill because this is a new screen with layout and behavior decisions. I’ve also confirmed the WPDS MCP exposes Button, Badge, Card, Stack/Text, and the token names I can use.
+I’ll use the brainstorming skill first because this is a new UI screen, then I’ll check the project design notes and WPDS component docs before editing the single allowed screen file.
 exec
 /bin/zsh -lc "sed -n '1,220p' /Users/shaun/.agents/skills/brainstorming/SKILL.md" in /Users/shaun/Developer/Projects/geode/with-wpds
  succeeded in 0ms:
@@ -286,9 +271,17 @@ When Shaun screenshots a Geode screen and drops it next to the Jetpack admin or 
 When he drops it next to a raw HTML form, the difference should be unmistakable.
 
 exec
-/bin/zsh -lc "sed -n '1,220p' AGENTS.md" in /Users/shaun/Developer/Projects/geode/with-wpds
+/bin/zsh -lc 'rg --files src/screens && rg -n "@wordpress/ui|function|export default|Button|Table|Badge" src/screens package.json' in /Users/shaun/Developer/Projects/geode/with-wpds
+ exited 1 in 0ms:
+codex
+I’ve read the brainstorming workflow and the project design direction. There’s a conflict: the skill asks for a written spec, but your project instructions allow only `src/screens/RockRoster.jsx` (and `package.json` only if MCP requires a package), so I’ll keep the design checkpoint lightweight and avoid unauthorized files.
+exec
+/bin/zsh -lc 'find src/screens -maxdepth 1 -type f -print' in /Users/shaun/Developer/Projects/geode/with-wpds
 exec
 /bin/zsh -lc "sed -n '1,220p' package.json" in /Users/shaun/Developer/Projects/geode/with-wpds
+ succeeded in 0ms:
+src/screens/.gitkeep
+
  succeeded in 0ms:
 {
   "name": "with-wpds",
@@ -302,13 +295,15 @@ exec
     "preview": "vite preview"
   },
   "dependencies": {
-    "react": "^19.2.5",
-    "react-dom": "^19.2.5"
+    "@wordpress/theme": "^0.12.0",
+    "@wordpress/ui": "^0.12.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^6.0.1",
     "eslint": "^10.2.1",
     "eslint-plugin-react-hooks": "^7.1.1",
@@ -317,251 +312,6 @@ exec
     "vite": "^8.0.10"
   }
 }
-
- succeeded in 0ms:
-# Project conventions for the AI agent
-
-This project uses the **WordPress Design System (WPDS)** via the `@wordpress/design-system-mcp` MCP server (configured in `.codex/config.toml`).
-
-Read **[`DESIGN.md`](./DESIGN.md)** for the design direction (aesthetic, tone, component preferences). Read this file for the operational setup.
-
-## Required setup before writing any screen
-
-If `package.json` does not already contain `@wordpress/theme` and `@wordpress/ui`, install them first:
-
-```sh
-npm install @wordpress/theme @wordpress/ui
-```
-
-Then ensure the design tokens stylesheet is imported once at the app root. In `src/main.jsx`, import `@wordpress/theme/design-tokens.css` *before* `./index.css`:
-
-```jsx
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-import '@wordpress/theme/design-tokens.css';   // ← MUST come before index.css
-import './index.css';
-import App from './App.jsx';
-
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App />
-  </StrictMode>
-);
-```
-
-This is what defines the `--wpds-*` CSS custom properties at runtime. **Without this import every `var(--wpds-…)` reference will resolve to nothing and your UI will render unstyled.** The MCP can confirm the exact set of tokens shipped by the package; never invent token names.
-
-If WPDS or the MCP recommends a `<ThemeProvider>` wrapper, add it in `src/main.jsx` around `<App />`.
-
-You may also install additional `@wordpress/*` packages the MCP recommends (e.g. `@wordpress/admin-ui`) if a screen needs them.
-
-## Rules for every screen
-
-- **Use the WPDS MCP** as your source of truth for what components, patterns, and design tokens exist. Do not invent components, do not invent token names, do not guess at component prop names — query the MCP and use what it returns.
-- **Prefer WPDS components over hand-rolled HTML.** If `@wordpress/ui` exports a `Button`, `TextInput`, `Select`, `Checkbox`, `Switch`, `Card`, etc., use those. Reach for `<button>`, `<input>`, `<select>` only as a last resort if the MCP confirms no suitable component exists.
-- **Use WPDS design tokens** (`--wpds-*` custom properties) for every color, spacing value, radius, and font size. No raw hex values. No raw `px` spacing — use the spacing scale tokens.
-- **One screen per file under `src/screens/`.** Self-contained. Inline fixture data is fine. No shared utilities or theme files (other than the global token import in `main.jsx`).
-
-## What's already wired
-
-- Vite + React 19 (JSX, no TypeScript).
-- A hash-based router in `src/App.jsx` mounting screens from `src/screens/`.
-- The WPDS MCP, queryable via tool calls.
-
-## Allowed edits
-
-You may modify, in order of priority:
-
-1. **`src/screens/<ScreenName>.jsx`** — your primary deliverable.
-2. **`package.json`** — to install `@wordpress/theme`, `@wordpress/ui`, and any other `@wordpress/*` packages you need.
-3. **`src/main.jsx`** — to add the design-tokens.css import and (if needed) a `ThemeProvider`.
-
-Do not modify `src/App.jsx`, `src/index.css`, `index.html`, or any other file.
-
-## Verifying the setup worked
-
-If you have shell access, after running `npm install`, you can sanity-check:
-
-```sh
-node -e "console.log(require.resolve('@wordpress/theme/design-tokens.css'))"
-```
-
-If that prints a path, the package is installed and the import will resolve.
-
-exec
-/bin/zsh -lc "sed -n '1,160p' src/main.jsx" in /Users/shaun/Developer/Projects/geode/with-wpds
- succeeded in 0ms:
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.jsx'
-
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
-
-codex
-The project setup is missing `@wordpress/theme` and `@wordpress/ui`, and `main.jsx` does not yet import the token CSS. I’m going to make the allowed setup edits first, then add the roster screen using WPDS components and verified token names.
-mcp: wpds/get_component_details started
-mcp: wpds/get_component_details (completed)
-mcp: wpds/get_component_details started
-mcp: wpds/get_component_details (completed)
-mcp: wpds/get_component_details started
-mcp: wpds/get_component_details (completed)
-mcp: wpds/get_component_details started
-mcp: wpds/get_component_details (completed)
-mcp: wpds/get_component_details started
-mcp: wpds/get_component_details (completed)
-exec
-/bin/zsh -lc 'ls -la src' in /Users/shaun/Developer/Projects/geode/with-wpds
-exec
-/bin/zsh -lc 'ls -la src/screens' in /Users/shaun/Developer/Projects/geode/with-wpds
- succeeded in 0ms:
-total 24
-drwxr-xr-x@  6 shaun  staff   192 Apr 30 16:23 .
-drwxr-xr-x@ 16 shaun  staff   512 Apr 30 16:41 ..
--rw-r--r--@  1 shaun  staff  1148 Apr 30 16:23 App.jsx
--rw-r--r--@  1 shaun  staff    92 Apr 30 16:23 index.css
--rw-r--r--@  1 shaun  staff   229 Apr 30 16:22 main.jsx
-drwxr-xr-x@  3 shaun  staff    96 Apr 30 16:43 screens
-
- succeeded in 0ms:
-total 0
-drwxr-xr-x@ 3 shaun  staff   96 Apr 30 16:43 .
-drwxr-xr-x@ 6 shaun  staff  192 Apr 30 16:23 ..
--rw-r--r--@ 1 shaun  staff    0 Apr 30 16:22 .gitkeep
-
-exec
-/bin/zsh -lc 'npm install @wordpress/theme @wordpress/ui @wordpress/components' in /Users/shaun/Developer/Projects/geode/with-wpds
-codex
-`npm install` is still running, so I’m letting that finish before editing imports. The screen itself will stay self-contained in `src/screens/RockRoster.jsx` with inline fixture rows and component-local CSS.
-codex
-The install has produced no output for over a minute, which usually means it is waiting on network access in this sandbox. I’m going to stop it, inspect the local state, and use whatever package changes npm already resolved if any.
-2026-04-30T20:45:47.184577Z ERROR codex_core::tools::router: error=write_stdin failed: stdin is closed for this session; rerun exec_command with tty=true to keep stdin open
- exited 1 in 210200ms:
-npm error code ENOTFOUND
-npm error syscall getaddrinfo
-npm error errno ENOTFOUND
-npm error network request to https://registry.npmjs.org/@wordpress%2fcomponents failed, reason: getaddrinfo ENOTFOUND registry.npmjs.org
-npm error network This is a problem related to network connectivity.
-npm error network In most cases you are behind a proxy or have bad network settings.
-npm error network
-npm error network If you are behind a proxy, please make sure that the
-npm error network 'proxy' config is set properly.  See: 'npm help config'
-npm error Log files were not written due to an error writing to the directory: /Users/shaun/.npm/_logs
-npm error You can rerun the command with `--loglevel=verbose` to see the logs in your terminal
-
-codex
-The install failed because the sandbox cannot resolve `registry.npmjs.org`. I’ll still add the required dependency declarations and token import so the project is structurally correct; dependency installation will need network access outside this sandbox if the packages are not already cached.
-exec
-/bin/zsh -lc 'test -d node_modules && find node_modules/@wordpress -maxdepth 1 -type d 2>/dev/null | sort || true' in /Users/shaun/Developer/Projects/geode/with-wpds
-exec
-/bin/zsh -lc "test -f package-lock.json && sed -n '1,80p' package-lock.json || true" in /Users/shaun/Developer/Projects/geode/with-wpds
- succeeded in 0ms:
- succeeded in 0ms:
-{
-  "name": "with-wpds",
-  "version": "0.0.0",
-  "lockfileVersion": 3,
-  "requires": true,
-  "packages": {
-    "": {
-      "name": "with-wpds",
-      "version": "0.0.0",
-      "dependencies": {
-        "react": "^19.2.5",
-        "react-dom": "^19.2.5"
-      },
-      "devDependencies": {
-        "@eslint/js": "^10.0.1",
-        "@types/react": "^19.2.14",
-        "@types/react-dom": "^19.2.3",
-        "@vitejs/plugin-react": "^6.0.1",
-        "eslint": "^10.2.1",
-        "eslint-plugin-react-hooks": "^7.1.1",
-        "eslint-plugin-react-refresh": "^0.5.2",
-        "globals": "^17.5.0",
-        "vite": "^8.0.10"
-      }
-    },
-    "node_modules/@babel/code-frame": {
-      "version": "7.29.0",
-      "resolved": "https://registry.npmjs.org/@babel/code-frame/-/code-frame-7.29.0.tgz",
-      "integrity": "sha512-9NhCeYjq9+3uxgdtp20LSiJXJvN0FeCtNGpJxuMFZ1Kv3cWUNb6DOhJwUvcVCzKGR66cw4njwM6hrJLqgOwbcw==",
-      "dev": true,
-      "license": "MIT",
-      "dependencies": {
-        "@babel/helper-validator-identifier": "^7.28.5",
-        "js-tokens": "^4.0.0",
-        "picocolors": "^1.1.1"
-      },
-      "engines": {
-        "node": ">=6.9.0"
-      }
-    },
-    "node_modules/@babel/compat-data": {
-      "version": "7.29.0",
-      "resolved": "https://registry.npmjs.org/@babel/compat-data/-/compat-data-7.29.0.tgz",
-      "integrity": "sha512-T1NCJqT/j9+cn8fvkt7jtwbLBfLC/1y1c7NtCeXFRgzGTsafi68MRv8yzkYSapBnFA6L3U2VSc02ciDzoAJhJg==",
-      "dev": true,
-      "license": "MIT",
-      "engines": {
-        "node": ">=6.9.0"
-      }
-    },
-    "node_modules/@babel/core": {
-      "version": "7.29.0",
-      "resolved": "https://registry.npmjs.org/@babel/core/-/core-7.29.0.tgz",
-      "integrity": "sha512-CGOfOJqWjg2qW/Mb6zNsDm+u5vFQ8DxXfbM09z69p5Z6+mE1ikP2jUXw+j42Pf1XTYED2Rni5f95npYeuwMDQA==",
-      "dev": true,
-      "license": "MIT",
-      "dependencies": {
-        "@babel/code-frame": "^7.29.0",
-        "@babel/generator": "^7.29.0",
-        "@babel/helper-compilation-targets": "^7.28.6",
-        "@babel/helper-module-transforms": "^7.28.6",
-        "@babel/helpers": "^7.28.6",
-        "@babel/parser": "^7.29.0",
-        "@babel/template": "^7.28.6",
-        "@babel/traverse": "^7.29.0",
-        "@babel/types": "^7.29.0",
-        "@jridgewell/remapping": "^2.3.5",
-        "convert-source-map": "^2.0.0",
-        "debug": "^4.1.0",
-        "gensync": "^1.0.0-beta.2",
-        "json5": "^2.2.3",
-        "semver": "^6.3.1"
-      },
-      "engines": {
-        "node": ">=6.9.0"
-      },
-      "funding": {
-        "type": "opencollective",
-        "url": "https://opencollective.com/babel"
-      }
-
-exec
-/bin/zsh -lc 'ls -la' in /Users/shaun/Developer/Projects/geode/with-wpds
- succeeded in 0ms:
-total 232
-drwxr-xr-x@  16 shaun  staff    512 Apr 30 16:41 .
-drwxr-xr-x@  13 shaun  staff    416 Apr 30 16:41 ..
-drwxr-xr-x@  20 shaun  staff    640 Apr 30 16:43 .codex
--rw-r--r--@   1 shaun  staff    253 Apr 30 16:22 .gitignore
--rw-r--r--@   1 shaun  staff   3330 Apr 30 16:40 AGENTS.md
--rw-r--r--@   1 shaun  staff   3846 Apr 30 16:41 DESIGN.md
--rw-r--r--@   1 shaun  staff   1027 Apr 30 16:22 README.md
-drwxr-xr-x@   5 shaun  staff    160 Apr 30 16:34 dist
--rw-r--r--@   1 shaun  staff    568 Apr 30 16:22 eslint.config.js
--rw-r--r--@   1 shaun  staff    369 Apr 30 16:23 index.html
-drwxr-xr-x@ 108 shaun  staff   3456 Apr 30 16:35 node_modules
--rw-r--r--@   1 shaun  staff  84419 Apr 30 16:22 package-lock.json
--rw-r--r--@   1 shaun  staff    606 Apr 30 16:22 package.json
-drwxr-xr-x@   3 shaun  staff     96 Apr 30 16:22 public
-drwxr-xr-x@   6 shaun  staff    192 Apr 30 16:23 src
--rw-r--r--@   1 shaun  staff    161 Apr 30 16:22 vite.config.js
 
 exec
 /bin/zsh -lc "sed -n '1,220p' src/App.jsx" in /Users/shaun/Developer/Projects/geode/with-wpds
@@ -602,736 +352,751 @@ export default function App() {
 }
 
 codex
-I found `src/App.jsx` already imports `RockRoster.jsx`, so creating this file should satisfy the default route without touching the router. I’m editing only `src/screens/RockRoster.jsx`, `src/main.jsx`, and `package.json` as allowed.
+The router already imports `RockRoster.jsx`, so the deliverable should plug into the existing default route. I’m checking WPDS for the exact component exports and token names before deciding how much table structure has to be native HTML.
+mcp: wpds/get_components started
+mcp: wpds/get_components (completed)
+mcp: wpds/get_design_tokens started
+mcp: wpds/get_design_tokens (completed)
+codex
+WPDS exposes `Button`, `Badge`, `Card`, `Stack`, and `Text` from the current design system, while a dedicated data table component is not listed. I’ll use WPDS controls/surface components and native semantic table markup for the roster itself, styled only with WPDS tokens.
+mcp: wpds/get_component_details started
+mcp: wpds/get_component_details (completed)
+mcp: wpds/get_component_details started
+mcp: wpds/get_component_details (completed)
+mcp: wpds/get_component_details started
+mcp: wpds/get_component_details (completed)
+mcp: wpds/get_component_details started
+mcp: wpds/get_component_details (completed)
+mcp: wpds/get_component_details started
+mcp: wpds/get_component_details (completed)
+codex
+Design checkpoint: I’m going with a restrained admin-style page: header row with the title/subtitle and primary action, then one WPDS card containing a full-width semantic table. Statuses map to WPDS badge intents: `stable` for Thriving, `medium` for Needs Attention, and `high` for Vet Required.
+exec
+/bin/zsh -lc 'ls node_modules/@wordpress/ui/build-types node_modules/@wordpress/ui/build 2>/dev/null' in /Users/shaun/Developer/Projects/geode/with-wpds
+ succeeded in 0ms:
+node_modules/@wordpress/ui/build:
+alert-dialog
+badge
+button
+card
+collapsible
+collapsible-card
+dialog
+drawer
+empty-state
+form
+icon
+icon-button
+index.cjs
+index.cjs.map
+link
+lock-unlock.cjs
+lock-unlock.cjs.map
+notice
+popover
+stack
+tabs
+text
+tooltip
+utils
+visually-hidden
+
+node_modules/@wordpress/ui/build-types:
+alert-dialog
+badge
+button
+card
+collapsible
+collapsible-card
+dialog
+drawer
+empty-state
+form
+icon
+icon-button
+index.d.ts
+index.d.ts.map
+link
+lock-unlock.d.ts
+lock-unlock.d.ts.map
+notice
+popover
+stack
+tabs
+test
+text
+tooltip
+utils
+visually-hidden
+
+exec
+/bin/zsh -lc "rg -n \"export .*Button|Button\" node_modules/@wordpress/ui -g '*.js' -g '*.mjs' -g '*.d.ts'" in /Users/shaun/Developer/Projects/geode/with-wpds
+exec
+/bin/zsh -lc "rg -n \"export .*Badge|Badge\" node_modules/@wordpress/ui -g '*.js' -g '*.mjs' -g '*.d.ts'" in /Users/shaun/Developer/Projects/geode/with-wpds
+ succeeded in 0ms:
+node_modules/@wordpress/ui/build-types/badge/badge.d.ts:1:import { type BadgeProps } from './types';
+node_modules/@wordpress/ui/build-types/badge/badge.d.ts:5:export declare const Badge: import("react").ForwardRefExoticComponent<BadgeProps & import("react").RefAttributes<HTMLSpanElement>>;
+node_modules/@wordpress/ui/build-types/badge/index.d.ts:1:export { Badge } from './badge';
+node_modules/@wordpress/ui/build-types/badge/stories/choosing-intent.story.d.ts:2:import { Badge } from '../index';
+node_modules/@wordpress/ui/build-types/badge/stories/choosing-intent.story.d.ts:3:declare const meta: Meta<typeof Badge>;
+node_modules/@wordpress/ui/build-types/badge/stories/choosing-intent.story.d.ts:5:type Story = StoryObj<typeof Badge>;
+node_modules/@wordpress/ui/build-types/badge/types.d.ts:2:export interface BadgeProps extends ComponentProps<'span'> {
+node_modules/@wordpress/ui/build-types/badge/stories/index.story.d.ts:2:import { Badge } from '../index';
+node_modules/@wordpress/ui/build-types/badge/stories/index.story.d.ts:3:declare const meta: Meta<typeof Badge>;
+node_modules/@wordpress/ui/build-types/badge/stories/index.story.d.ts:5:type Story = StoryObj<typeof Badge>;
+node_modules/@wordpress/ui/build-module/badge/index.mjs:2:import { Badge } from "./badge.mjs";
+node_modules/@wordpress/ui/build-module/badge/index.mjs:4:  Badge
+node_modules/@wordpress/ui/build-module/badge/badge.mjs:17:var Badge = forwardRef(function Badge2({ intent = "none", className, ...props }, ref) {
+node_modules/@wordpress/ui/build-module/badge/badge.mjs:33:  Badge
+
+ succeeded in 0ms:
+node_modules/@wordpress/ui/build-types/button/index.d.ts:1:import { Button as ButtonButton } from './button';
+node_modules/@wordpress/ui/build-types/button/index.d.ts:2:import { ButtonIcon } from './icon';
+node_modules/@wordpress/ui/build-types/button/index.d.ts:7:export declare const Button: typeof ButtonButton & {
+node_modules/@wordpress/ui/build-types/button/index.d.ts:8:    Icon: typeof ButtonIcon;
+node_modules/@wordpress/ui/build-types/icon-button/index.d.ts:1:export { IconButton } from './icon-button';
+node_modules/@wordpress/ui/build-types/notice/root.d.ts:14: * 				<Notice.ActionButton>Action</Notice.ActionButton>
+node_modules/@wordpress/ui/build-types/icon-button/icon-button.d.ts:3: * Inherits all Button props while providing icon-specific enhancements.
+node_modules/@wordpress/ui/build-types/icon-button/icon-button.d.ts:5:export declare const IconButton: import("react").ForwardRefExoticComponent<Omit<import("../button/types").ButtonProps, "children"> & {
+node_modules/@wordpress/ui/build-types/icon-button/icon-button.d.ts:12:} & import("react").RefAttributes<HTMLButtonElement>>;
+node_modules/@wordpress/ui/build-types/collapsible/trigger.d.ts:7:export declare const Trigger: import("react").ForwardRefExoticComponent<Omit<Omit<Omit<import("@base-ui/react").CollapsibleTriggerProps, "ref"> & import("react").RefAttributes<HTMLButtonElement>, "ref">, "style" | "className" | "children" | "render"> & {
+node_modules/@wordpress/ui/build-types/collapsible/trigger.d.ts:15:} & import("react").RefAttributes<HTMLButtonElement>>;
+node_modules/@wordpress/ui/build-types/button/button.d.ts:1:import { type ButtonProps } from './types';
+node_modules/@wordpress/ui/build-types/button/button.d.ts:2:export declare const Button: import("react").ForwardRefExoticComponent<ButtonProps & import("react").RefAttributes<HTMLButtonElement>>;
+node_modules/@wordpress/ui/build-types/notice/actions.d.ts:3: * A container for Notice.ActionButton and Notice.ActionLink.
+node_modules/@wordpress/ui/build-types/button/stories/index.story.d.ts:2:import { Button } from '../index';
+node_modules/@wordpress/ui/build-types/button/stories/index.story.d.ts:3:declare const meta: Meta<typeof Button>;
+node_modules/@wordpress/ui/build-types/button/stories/index.story.d.ts:5:type Story = StoryObj<typeof Button>;
+node_modules/@wordpress/ui/build-types/icon-button/stories/index.story.d.ts:2:import { IconButton } from '../index';
+node_modules/@wordpress/ui/build-types/icon-button/stories/index.story.d.ts:3:declare const meta: Meta<typeof IconButton>;
+node_modules/@wordpress/ui/build-types/icon-button/stories/index.story.d.ts:5:type Story = StoryObj<typeof IconButton>;
+node_modules/@wordpress/ui/build-types/notice/index.d.ts:6:import { ActionButton } from './action-button';
+node_modules/@wordpress/ui/build-types/notice/index.d.ts:8:export { Root, Title, Description, Actions, CloseIcon, ActionButton, ActionLink, };
+node_modules/@wordpress/ui/build-types/icon-button/types.d.ts:1:import { type ButtonProps } from '../button/types';
+node_modules/@wordpress/ui/build-types/icon-button/types.d.ts:3:export type IconButtonProps = Omit<ButtonProps, 'children'> & {
+node_modules/@wordpress/ui/build-types/button/icon.d.ts:2:interface ButtonIconProps extends IconProps {
+node_modules/@wordpress/ui/build-types/button/icon.d.ts:8:export declare const ButtonIcon: import("react").ForwardRefExoticComponent<Omit<ButtonIconProps, "ref"> & import("react").RefAttributes<SVGSVGElement>>;
+node_modules/@wordpress/ui/build-types/dialog/trigger.d.ts:5:declare const Trigger: import("react").ForwardRefExoticComponent<TriggerProps & import("react").RefAttributes<HTMLButtonElement>>;
+node_modules/@wordpress/ui/build-types/alert-dialog/trigger.d.ts:5:declare const Trigger: import("react").ForwardRefExoticComponent<TriggerProps & import("react").RefAttributes<HTMLButtonElement>>;
+node_modules/@wordpress/ui/build-types/button/types.d.ts:2:import type { Button as _Button } from '@base-ui/react/button';
+node_modules/@wordpress/ui/build-types/button/types.d.ts:4:type _ButtonProps = ComponentProps<typeof _Button>;
+node_modules/@wordpress/ui/build-types/button/types.d.ts:5:export interface ButtonProps extends Omit<_ButtonProps, 'disabled' | 'aria-pressed'> {
+node_modules/@wordpress/ui/build-types/button/types.d.ts:41:    focusableWhenDisabled?: _ButtonProps['focusableWhenDisabled'];
+node_modules/@wordpress/ui/build-types/button/types.d.ts:46:    'aria-pressed'?: HTMLAttributes<HTMLButtonElement>['aria-pressed'];
+node_modules/@wordpress/ui/build-types/dialog/types.d.ts:3:import type { Button } from '../button';
+node_modules/@wordpress/ui/build-types/dialog/types.d.ts:4:import type { IconButton } from '../icon-button';
+node_modules/@wordpress/ui/build-types/dialog/types.d.ts:53:export interface ActionProps extends ComponentProps<typeof Button> {
+node_modules/@wordpress/ui/build-types/dialog/types.d.ts:122:export interface CloseIconProps extends Omit<ComponentProps<typeof IconButton>, 'label' | 'icon' | 'loading' | 'loadingAnnouncement'> {
+node_modules/@wordpress/ui/build-types/dialog/types.d.ts:129:    label?: ComponentProps<typeof IconButton>['label'];
+node_modules/@wordpress/ui/build-types/dialog/types.d.ts:135:    icon?: ComponentProps<typeof IconButton>['icon'];
+node_modules/@wordpress/ui/build-types/notice/types.d.ts:4:import type { ButtonProps } from '../button/types';
+node_modules/@wordpress/ui/build-types/notice/types.d.ts:5:import type { IconButtonProps } from '../icon-button/types';
+node_modules/@wordpress/ui/build-types/notice/types.d.ts:55:export interface CloseIconProps extends Omit<IconButtonProps, 'loading' | 'loadingAnnouncement' | 'variant' | 'size' | 'tone' | 'label' | 'icon'> {
+node_modules/@wordpress/ui/build-types/notice/types.d.ts:60:    label?: IconButtonProps['label'];
+node_modules/@wordpress/ui/build-types/notice/types.d.ts:64:    icon?: IconButtonProps['icon'];
+node_modules/@wordpress/ui/build-types/notice/types.d.ts:66:export interface ActionButtonProps extends Omit<ButtonProps, 'size' | 'tone'> {
+node_modules/@wordpress/ui/build-types/dialog/close-icon.d.ts:6:declare const CloseIcon: import("react").ForwardRefExoticComponent<CloseIconProps & import("react").RefAttributes<HTMLButtonElement>>;
+node_modules/@wordpress/ui/build-types/dialog/action.d.ts:4: * Accepts all Button component props for styling.
+node_modules/@wordpress/ui/build-types/dialog/action.d.ts:6:declare const Action: import("react").ForwardRefExoticComponent<ActionProps & import("react").RefAttributes<HTMLButtonElement>>;
+node_modules/@wordpress/ui/build-types/notice/close-icon.d.ts:5:export declare const CloseIcon: import("react").ForwardRefExoticComponent<CloseIconProps & import("react").RefAttributes<HTMLButtonElement>>;
+node_modules/@wordpress/ui/build-types/alert-dialog/types.d.ts:104:    confirmButtonText?: string;
+node_modules/@wordpress/ui/build-types/alert-dialog/types.d.ts:110:    cancelButtonText?: string;
+node_modules/@wordpress/ui/build-types/popover/stories/index.story.d.ts:22: * clicked. Here it wraps an `IconButton` for a properly sized, accessible
+node_modules/@wordpress/ui/build-types/popover/stories/index.story.d.ts:25:export declare const WithCloseButton: Story;
+node_modules/@wordpress/ui/build-types/tooltip/root.d.ts:13: * @see {@link https://wordpress.github.io/gutenberg/?path=/docs/design-system-components-iconbutton--docs IconButton}
+node_modules/@wordpress/ui/build-types/popover/close.d.ts:9:declare const Close: import("react").ForwardRefExoticComponent<CloseProps & import("react").RefAttributes<HTMLButtonElement>>;
+node_modules/@wordpress/ui/build-types/notice/action-button.d.ts:1:import type { ActionButtonProps } from './types';
+node_modules/@wordpress/ui/build-types/notice/action-button.d.ts:5:export declare const ActionButton: import("react").ForwardRefExoticComponent<ActionButtonProps & import("react").RefAttributes<HTMLButtonElement>>;
+node_modules/@wordpress/ui/build-types/popover/trigger.d.ts:8:declare const Trigger: import("react").ForwardRefExoticComponent<TriggerProps & import("react").RefAttributes<HTMLButtonElement>>;
+node_modules/@wordpress/ui/build-module/notice/action-button.mjs:4:import { Button } from "../button/index.mjs";
+node_modules/@wordpress/ui/build-module/notice/action-button.mjs:17:var ActionButton = forwardRef(
+node_modules/@wordpress/ui/build-module/notice/action-button.mjs:18:  function NoticeActionButton({ className, loading, loadingAnnouncement, variant, ...props }, ref) {
+node_modules/@wordpress/ui/build-module/notice/action-button.mjs:21:      Button,
+node_modules/@wordpress/ui/build-module/notice/action-button.mjs:39:  ActionButton
+node_modules/@wordpress/ui/build-module/icon-button/index.mjs:2:import { IconButton } from "./icon-button.mjs";
+node_modules/@wordpress/ui/build-module/icon-button/index.mjs:4:  IconButton
+node_modules/@wordpress/ui/build-module/notice/close-icon.mjs:6:import { IconButton } from "../icon-button/index.mjs";
+node_modules/@wordpress/ui/build-module/notice/close-icon.mjs:22:      IconButton,
+node_modules/@wordpress/ui/build-types/tabs/tab.d.ts:15:} & import("react").RefAttributes<HTMLButtonElement>>;
+node_modules/@wordpress/ui/build-types/tooltip/stories/usage-guidelines.story.d.ts:17: * `IconButton` has built-in tooltip support via the `label` prop,
+node_modules/@wordpress/ui/build-types/tooltip/stories/usage-guidelines.story.d.ts:20:export declare const IconButtonWithTooltip: Story;
+node_modules/@wordpress/ui/build-module/icon-button/icon-button.mjs:4:import { Button } from "../button/index.mjs";
+node_modules/@wordpress/ui/build-module/icon-button/icon-button.mjs:19:var IconButton = forwardRef(
+node_modules/@wordpress/ui/build-module/icon-button/icon-button.mjs:20:  function IconButton2({
+node_modules/@wordpress/ui/build-module/icon-button/icon-button.mjs:40:            Button,
+node_modules/@wordpress/ui/build-module/icon-button/icon-button.mjs:72:  IconButton
+node_modules/@wordpress/ui/build-module/dialog/close-icon.mjs:6:import { IconButton } from "../icon-button/index.mjs";
+node_modules/@wordpress/ui/build-module/dialog/close-icon.mjs:15:          IconButton,
+node_modules/@wordpress/ui/build-module/notice/index.mjs:7:import { ActionButton } from "./action-button.mjs";
+node_modules/@wordpress/ui/build-module/notice/index.mjs:10:  ActionButton,
+node_modules/@wordpress/ui/build-types/drawer/trigger.d.ts:5:declare const Trigger: import("react").ForwardRefExoticComponent<TriggerProps & import("react").RefAttributes<HTMLButtonElement>>;
+node_modules/@wordpress/ui/build-types/drawer/action.d.ts:4: * Accepts all Button component props for styling.
+node_modules/@wordpress/ui/build-types/drawer/action.d.ts:6:declare const Action: import("react").ForwardRefExoticComponent<ActionProps & import("react").RefAttributes<HTMLButtonElement>>;
+node_modules/@wordpress/ui/build-types/tooltip/trigger.d.ts:2:declare const Trigger: import("react").ForwardRefExoticComponent<TriggerProps & import("react").RefAttributes<HTMLButtonElement>>;
+node_modules/@wordpress/ui/build-module/dialog/action.mjs:4:import { Button } from "../button/index.mjs";
+node_modules/@wordpress/ui/build-module/dialog/action.mjs:13:        render: /* @__PURE__ */ jsx(Button, { render, loading }),
+node_modules/@wordpress/ui/build-types/drawer/types.d.ts:3:import type { Button } from '../button';
+node_modules/@wordpress/ui/build-types/drawer/types.d.ts:4:import type { IconButton } from '../icon-button';
+node_modules/@wordpress/ui/build-types/drawer/types.d.ts:62:export interface ActionProps extends ComponentProps<typeof Button> {
+node_modules/@wordpress/ui/build-types/drawer/types.d.ts:131:export interface CloseIconProps extends Omit<ComponentProps<typeof IconButton>, 'label' | 'icon' | 'loading' | 'loadingAnnouncement'> {
+node_modules/@wordpress/ui/build-types/drawer/types.d.ts:138:    label?: ComponentProps<typeof IconButton>['label'];
+node_modules/@wordpress/ui/build-types/drawer/types.d.ts:144:    icon?: ComponentProps<typeof IconButton>['icon'];
+node_modules/@wordpress/ui/build-types/drawer/close-icon.d.ts:6:declare const CloseIcon: import("react").ForwardRefExoticComponent<CloseIconProps & import("react").RefAttributes<HTMLButtonElement>>;
+node_modules/@wordpress/ui/build-module/button/index.mjs:2:import { Button as ButtonButton } from "./button.mjs";
+node_modules/@wordpress/ui/build-module/button/index.mjs:3:import { ButtonIcon } from "./icon.mjs";
+node_modules/@wordpress/ui/build-module/button/index.mjs:4:var Button = Object.assign(ButtonButton, {
+node_modules/@wordpress/ui/build-module/button/index.mjs:7:   * a `Button` component.
+node_modules/@wordpress/ui/build-module/button/index.mjs:9:  Icon: ButtonIcon
+node_modules/@wordpress/ui/build-module/button/index.mjs:12:  Button
+node_modules/@wordpress/ui/build-module/button/button.mjs:2:import { Button as _Button } from "@base-ui/react/button";
+node_modules/@wordpress/ui/build-module/button/button.mjs:46:var Button = forwardRef(
+node_modules/@wordpress/ui/build-module/button/button.mjs:47:  function Button2({
+node_modules/@wordpress/ui/build-module/button/button.mjs:76:      _Button,
+node_modules/@wordpress/ui/build-module/button/button.mjs:89:  Button
+node_modules/@wordpress/ui/build-module/button/icon.mjs:5:var ButtonIcon = forwardRef(
+node_modules/@wordpress/ui/build-module/button/icon.mjs:6:  function ButtonIcon2({ icon, ...props }, ref) {
+node_modules/@wordpress/ui/build-module/button/icon.mjs:20:  ButtonIcon
+node_modules/@wordpress/ui/build-types/form/primitives/autocomplete/stories/index.story.d.ts:19:export declare const WithSearchIconAndClearButton: Story;
+node_modules/@wordpress/ui/build-types/form/primitives/autocomplete/clear.d.ts:4:export declare const Clear: import("react").ForwardRefExoticComponent<Omit<Omit<Omit<import("@base-ui/react").AutocompleteClearProps, "ref"> & import("react").RefAttributes<HTMLButtonElement>, "ref">, "style" | "className" | "children" | "render"> & {
+node_modules/@wordpress/ui/build-types/form/primitives/autocomplete/clear.d.ts:12:} & import("react").RefAttributes<HTMLButtonElement>>;
+node_modules/@wordpress/ui/build-module/drawer/close-icon.mjs:6:import { IconButton } from "../icon-button/index.mjs";
+node_modules/@wordpress/ui/build-module/drawer/close-icon.mjs:15:          IconButton,
+node_modules/@wordpress/ui/build-types/form/primitives/select/trigger.d.ts:2:export declare const Trigger: import("react").ForwardRefExoticComponent<Omit<Omit<Omit<import("@base-ui/react").SelectTriggerProps, "ref"> & import("react").RefAttributes<HTMLButtonElement>, "ref">, "style" | "className" | "children" | "render"> & {
+node_modules/@wordpress/ui/build-types/form/primitives/select/trigger.d.ts:12:} & import("react").RefAttributes<HTMLButtonElement>>;
+node_modules/@wordpress/ui/build-module/alert-dialog/popup.mjs:11:import { Button } from "../button/index.mjs";
+node_modules/@wordpress/ui/build-module/alert-dialog/popup.mjs:72:    confirmButtonText = __("OK"),
+node_modules/@wordpress/ui/build-module/alert-dialog/popup.mjs:73:    cancelButtonText = __("Cancel"),
+node_modules/@wordpress/ui/build-module/alert-dialog/popup.mjs:119:                    render: /* @__PURE__ */ jsx(Button, { variant: "minimal" }),
+node_modules/@wordpress/ui/build-module/alert-dialog/popup.mjs:121:                    children: cancelButtonText
+node_modules/@wordpress/ui/build-module/alert-dialog/popup.mjs:125:                  Button,
+node_modules/@wordpress/ui/build-module/alert-dialog/popup.mjs:131:                    children: confirmButtonText
+node_modules/@wordpress/ui/build-module/collapsible-card/header.mjs:58:        nativeButton: false,
+node_modules/@wordpress/ui/build-module/drawer/action.mjs:4:import { Button } from "../button/index.mjs";
+node_modules/@wordpress/ui/build-module/drawer/action.mjs:13:        render: /* @__PURE__ */ jsx(Button, { render, loading }),
+node_modules/@wordpress/ui/build-module/form/primitives/autocomplete/clear.mjs:6:import { IconButton } from "../../../icon-button/index.mjs";
+node_modules/@wordpress/ui/build-module/form/primitives/autocomplete/clear.mjs:12:  IconButton,
+
+exec
+/bin/zsh -lc "sed -n '1,140p' node_modules/@wordpress/ui/build-types/button/types.d.ts" in /Users/shaun/Developer/Projects/geode/with-wpds
+exec
+/bin/zsh -lc "sed -n '1,100p' node_modules/@wordpress/ui/build-types/index.d.ts" in /Users/shaun/Developer/Projects/geode/with-wpds
+ succeeded in 0ms:
+export * from './badge';
+export * from './button';
+export * as Card from './card';
+export * as Collapsible from './collapsible';
+export * as CollapsibleCard from './collapsible-card';
+export * as AlertDialog from './alert-dialog';
+export * as Dialog from './dialog';
+export * as Drawer from './drawer';
+export * as EmptyState from './empty-state';
+export * from './form';
+export * from './icon';
+export * from './icon-button';
+export * from './link';
+export * as Notice from './notice';
+export * as Popover from './popover';
+export * from './stack';
+export * as Tabs from './tabs';
+export * from './text';
+export * as Tooltip from './tooltip';
+export * from './visually-hidden';
+//# sourceMappingURL=index.d.ts.map
+ succeeded in 0ms:
+import { type ReactNode, type HTMLAttributes } from 'react';
+import type { Button as _Button } from '@base-ui/react/button';
+import type { ComponentProps } from '../utils/types';
+type _ButtonProps = ComponentProps<typeof _Button>;
+export interface ButtonProps extends Omit<_ButtonProps, 'disabled' | 'aria-pressed'> {
+    /**
+     * The variant of the button. Variants describe the visual style treatment
+     * of the button.
+     *
+     * @default "solid"
+     */
+    variant?: 'solid' | 'outline' | 'minimal' | 'unstyled';
+    /**
+     * The tone of the button, describing a semantic color intent:
+     *
+     * - `'brand': for the most prominent actions, using the brand colors.
+     * - `'neutral'` for less prominent actions.
+     *
+     * @default "brand"
+     */
+    tone?: 'brand' | 'neutral';
+    /**
+     * The size of the button.
+     *
+     * - `'default'`: For normal text-label buttons, unless it is a toggle button.
+     * - `'compact'`: For toggle buttons, icon buttons, and buttons when used in context of either.
+     * - `'small'`: For icon buttons associated with more advanced or auxiliary features.
+     *
+     * @default "default"
+     */
+    size?: 'default' | 'compact' | 'small';
+    /**
+     * Whether the button is disabled.
+     */
+    disabled?: boolean;
+    /**
+     * Whether the element should be focusable even when it is disabled.
+     *
+     * @default true
+     */
+    focusableWhenDisabled?: _ButtonProps['focusableWhenDisabled'];
+    /**
+     * Indicates the current "pressed" state of toggle buttons. This should only
+     * be used with neutral minimal buttons.
+     */
+    'aria-pressed'?: HTMLAttributes<HTMLButtonElement>['aria-pressed'];
+    /**
+     * The content of the button.
+     */
+    children?: ReactNode;
+    /**
+     * Whether the button is in a loading state, such as when an action is being
+     * performed.
+     * @default false
+     */
+    loading?: boolean;
+    /**
+     * The text used for assistive technology to indicate the loading state.
+     */
+    loadingAnnouncement?: string;
+}
+export {};
+//# sourceMappingURL=types.d.ts.map
+exec
+/bin/zsh -lc "sed -n '1,120p' node_modules/@wordpress/ui/build-types/card/index.d.ts" in /Users/shaun/Developer/Projects/geode/with-wpds
+ succeeded in 0ms:
+import { Root } from './root';
+import { Header } from './header';
+import { Content } from './content';
+import { FullBleed } from './full-bleed';
+import { Title } from './title';
+export { Root, Header, Content, FullBleed, Title };
+//# sourceMappingURL=index.d.ts.map
+codex
+I’m going to create only `src/screens/RockRoster.jsx`. The implementation will keep fixture data and styles local to the component, use `@wordpress/ui` imports, and avoid touching the router or global CSS despite the missing placeholder screens imported elsewhere.
 apply patch
 patch: completed
-/Users/shaun/Developer/Projects/geode/with-wpds/package.json
-/Users/shaun/Developer/Projects/geode/with-wpds/src/main.jsx
 /Users/shaun/Developer/Projects/geode/with-wpds/src/screens/RockRoster.jsx
-diff --git a/with-wpds/package.json b/with-wpds/package.json
-index 7177062a9df668f9fc7bbac6ee78366e4e467923..007d67dfc45b5865f0ceada94287029cafc68099
---- a/with-wpds/package.json
-+++ b/with-wpds/package.json
-@@ -10,6 +10,9 @@
-     "preview": "vite preview"
-   },
-   "dependencies": {
-+    "@wordpress/components": "*",
-+    "@wordpress/theme": "*",
-+    "@wordpress/ui": "*",
-     "react": "^19.2.5",
-     "react-dom": "^19.2.5"
-   },
-diff --git a/with-wpds/src/main.jsx b/with-wpds/src/main.jsx
-index b9a1a6deac8775b5598874b2bc3c7971d82cf211..a24bd477fd888abdc0126f9a255b2671f1f23f10
---- a/with-wpds/src/main.jsx
-+++ b/with-wpds/src/main.jsx
-@@ -1,5 +1,6 @@
- import { StrictMode } from 'react'
- import { createRoot } from 'react-dom/client'
-+import '@wordpress/theme/design-tokens.css'
- import './index.css'
- import App from './App.jsx'
- 
 diff --git a/with-wpds/src/screens/RockRoster.jsx b/with-wpds/src/screens/RockRoster.jsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..df63c5ecb6aa6a6f0ec876e38e5d8d6148805875
+index 0000000000000000000000000000000000000000..2437062bc2ed36358b291c9bbd4471a1deb07be5
 --- /dev/null
 +++ b/with-wpds/src/screens/RockRoster.jsx
-@@ -0,0 +1,194 @@
-+import { Button } from '@wordpress/components';
-+import { Badge, Card, Stack, Text } from '@wordpress/ui';
+@@ -0,0 +1,196 @@
++import { Badge, Button, Card, Stack, Text } from '@wordpress/ui';
 +
 +const rocks = [
-+  {
-+    id: 1,
-+    name: 'Pebbles',
-+    status: 'Thriving',
-+    lastCheckIn: '1 hour ago',
-+  },
-+  {
-+    id: 2,
-+    name: 'Boulder Jr.',
-+    status: 'Needs Attention',
-+    lastCheckIn: '8 hours ago',
-+  },
-+  {
-+    id: 3,
-+    name: 'Granite Smith',
-+    status: 'Thriving',
-+    lastCheckIn: '2 days ago',
-+  },
-+  {
-+    id: 4,
-+    name: 'Slate',
-+    status: 'Vet Required',
-+    lastCheckIn: '5 days ago',
-+  },
-+  {
-+    id: 5,
-+    name: 'Mica',
-+    status: 'Thriving',
-+    lastCheckIn: '3 hours ago',
-+  },
-+  {
-+    id: 6,
-+    name: 'Basalt',
-+    status: 'Needs Attention',
-+    lastCheckIn: '1 day ago',
-+  },
-+  {
-+    id: 7,
-+    name: 'Quartz',
-+    status: 'Thriving',
-+    lastCheckIn: '4 days ago',
-+  },
-+  {
-+    id: 8,
-+    name: 'Obsidian',
-+    status: 'Vet Required',
-+    lastCheckIn: '2 weeks ago',
-+  },
++	{
++		name: 'Pebbles',
++		status: 'Thriving',
++		lastCheckIn: '2 days ago',
++	},
++	{
++		name: 'Boulder Jr.',
++		status: 'Needs Attention',
++		lastCheckIn: '1 hour ago',
++	},
++	{
++		name: 'Granite Smith',
++		status: 'Thriving',
++		lastCheckIn: '5 days ago',
++	},
++	{
++		name: 'Slate',
++		status: 'Vet Required',
++		lastCheckIn: '3 hours ago',
++	},
++	{
++		name: 'Basalt',
++		status: 'Thriving',
++		lastCheckIn: 'Yesterday',
++	},
++	{
++		name: 'Marble Mae',
++		status: 'Needs Attention',
++		lastCheckIn: '4 days ago',
++	},
++	{
++		name: 'Quartz',
++		status: 'Thriving',
++		lastCheckIn: '12 minutes ago',
++	},
++	{
++		name: 'Obsidian',
++		status: 'Vet Required',
++		lastCheckIn: '1 week ago',
++	},
 +];
 +
 +const statusIntent = {
-+  Thriving: 'stable',
-+  'Needs Attention': 'medium',
-+  'Vet Required': 'high',
++	Thriving: 'stable',
++	'Needs Attention': 'medium',
++	'Vet Required': 'high',
++};
++
++const styles = {
++	page: {
++		minHeight: '100vh',
++		background: 'var(--wpds-color-bg-surface-neutral-weak)',
++		color: 'var(--wpds-color-fg-content-neutral)',
++		fontFamily: 'var(--wpds-typography-font-family-body)',
++		padding: 'var(--wpds-dimension-padding-2xl)',
++	},
++	shell: {
++		maxWidth: 'var(--wpds-dimension-surface-width-2xl)',
++		marginInline: 'auto',
++	},
++	header: {
++		marginBlockEnd: 'var(--wpds-dimension-gap-xl)',
++	},
++	titleGroup: {
++		minWidth: 'min(var(--wpds-dimension-surface-width-xs), 100%)',
++	},
++	subtitle: {
++		color: 'var(--wpds-color-fg-content-neutral-weak)',
++		marginBlockStart: 'var(--wpds-dimension-gap-xs)',
++	},
++	tableWrap: {
++		overflowX: 'auto',
++	},
++	table: {
++		width: '100%',
++		borderCollapse: 'collapse',
++		minWidth: 'var(--wpds-dimension-surface-width-md)',
++	},
++	headCell: {
++		borderBlockEnd:
++			'var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral)',
++		color: 'var(--wpds-color-fg-content-neutral-weak)',
++		fontFamily: 'var(--wpds-typography-font-family-body)',
++		fontSize: 'var(--wpds-typography-font-size-sm)',
++		fontWeight: 'var(--wpds-typography-font-weight-medium)',
++		lineHeight: 'var(--wpds-typography-line-height-sm)',
++		paddingBlock: 'var(--wpds-dimension-padding-sm)',
++		paddingInline: 'var(--wpds-dimension-padding-md)',
++		textAlign: 'left',
++		whiteSpace: 'nowrap',
++	},
++	rowCell: {
++		borderBlockEnd:
++			'var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak)',
++		fontFamily: 'var(--wpds-typography-font-family-body)',
++		fontSize: 'var(--wpds-typography-font-size-md)',
++		lineHeight: 'var(--wpds-typography-line-height-md)',
++		paddingBlock: 'var(--wpds-dimension-padding-md)',
++		paddingInline: 'var(--wpds-dimension-padding-md)',
++		verticalAlign: 'middle',
++	},
++	nameCell: {
++		color: 'var(--wpds-color-fg-content-neutral)',
++		fontWeight: 'var(--wpds-typography-font-weight-medium)',
++	},
++	mutedCell: {
++		color: 'var(--wpds-color-fg-content-neutral-weak)',
++	},
++	actionCell: {
++		textAlign: 'right',
++	},
++	actionHeader: {
++		textAlign: 'right',
++	},
 +};
 +
 +export default function RockRoster() {
-+  return (
-+    <main className="rock-roster-screen">
-+      <Stack direction="column" gap="xl">
-+        <Stack
-+          className="rock-roster-header"
-+          align="flex-start"
-+          justify="space-between"
-+          wrap="wrap"
-+          gap="md"
-+        >
-+          <Stack direction="column" gap="xs">
-+            <Text variant="heading-xl" render={<h1 />}>
-+              Rock Roster
-+            </Text>
-+            <Text
-+              className="rock-roster-subtitle"
-+              variant="body-md"
-+              render={<p />}
-+            >
-+              Track every rock&apos;s wellness journey
-+            </Text>
-+          </Stack>
-+          <Button __next40pxDefaultSize variant="primary">
-+            Add Rock
-+          </Button>
-+        </Stack>
++	return (
++		<main style={ styles.page }>
++			<Stack direction="column" gap="xl" style={ styles.shell }>
++				<Stack
++					align="flex-start"
++					justify="space-between"
++					wrap="wrap"
++					gap="md"
++					style={ styles.header }
++				>
++					<div style={ styles.titleGroup }>
++						<Text variant="heading-xl" render={ <h1 /> }>
++							Rock Roster
++						</Text>
++						<Text variant="body-md" render={ <p /> } style={ styles.subtitle }>
++							Track every rock&apos;s wellness journey
++						</Text>
++					</div>
++					<Button variant="solid" tone="brand">
++						Add Rock
++					</Button>
++				</Stack>
 +
-+        <Card.Root>
-+          <Card.Content>
-+            <div className="rock-roster-table-wrap">
-+              <table className="rock-roster-table">
-+                <thead>
-+                  <tr>
-+                    <th scope="col">Name</th>
-+                    <th scope="col">Status</th>
-+                    <th scope="col">Last check-in</th>
-+                    <th scope="col">Action</th>
-+                  </tr>
-+                </thead>
-+                <tbody>
-+                  {rocks.map((rock) => (
-+                    <tr key={rock.id}>
-+                      <td>
-+                        <Text variant="body-md">{rock.name}</Text>
-+                      </td>
-+                      <td>
-+                        <Badge intent={statusIntent[rock.status]}>
-+                          {rock.status}
-+                        </Badge>
-+                      </td>
-+                      <td>
-+                        <Text
-+                          className="rock-roster-muted"
-+                          variant="body-md"
-+                        >
-+                          {rock.lastCheckIn}
-+                        </Text>
-+                      </td>
-+                      <td>
-+                        <Button __next40pxDefaultSize variant="secondary">
-+                          Check In
-+                        </Button>
-+                      </td>
-+                    </tr>
-+                  ))}
-+                </tbody>
-+              </table>
-+            </div>
-+          </Card.Content>
-+        </Card.Root>
-+      </Stack>
-+
-+      <style>{`
-+        .rock-roster-screen {
-+          box-sizing: border-box;
-+          min-height: 100vh;
-+          padding: var(--wpds-dimension-padding-2xl);
-+          background: var(--wpds-color-bg-surface-neutral-weak);
-+          color: var(--wpds-color-fg-content-neutral);
-+          font-family: var(--wpds-typography-font-family-body);
-+        }
-+
-+        .rock-roster-header {
-+          inline-size: 100%;
-+        }
-+
-+        .rock-roster-subtitle,
-+        .rock-roster-muted {
-+          color: var(--wpds-color-fg-content-neutral-weak);
-+        }
-+
-+        .rock-roster-table-wrap {
-+          inline-size: 100%;
-+          overflow-x: auto;
-+        }
-+
-+        .rock-roster-table {
-+          inline-size: 100%;
-+          min-inline-size: var(--wpds-dimension-surface-width-md);
-+          border-collapse: collapse;
-+        }
-+
-+        .rock-roster-table th,
-+        .rock-roster-table td {
-+          padding-block: var(--wpds-dimension-padding-md);
-+          padding-inline: var(--wpds-dimension-padding-lg);
-+          border-block-end: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak);
-+          text-align: start;
-+          vertical-align: middle;
-+          white-space: nowrap;
-+        }
-+
-+        .rock-roster-table th {
-+          color: var(--wpds-color-fg-content-neutral-weak);
-+          font-family: var(--wpds-typography-font-family-body);
-+          font-size: var(--wpds-typography-font-size-sm);
-+          font-weight: var(--wpds-typography-font-weight-medium);
-+          line-height: var(--wpds-typography-line-height-sm);
-+          background: var(--wpds-color-bg-surface-neutral);
-+        }
-+
-+        .rock-roster-table tbody tr:last-child td {
-+          border-block-end: 0;
-+        }
-+
-+        .rock-roster-table td:last-child,
-+        .rock-roster-table th:last-child {
-+          text-align: end;
-+        }
-+      `}</style>
-+    </main>
-+  );
++				<Card.Root render={ <section aria-label="Rock roster list" /> }>
++					<Card.Content>
++						<div style={ styles.tableWrap }>
++							<table style={ styles.table }>
++								<thead>
++									<tr>
++										<th scope="col" style={ styles.headCell }>
++											Name
++										</th>
++										<th scope="col" style={ styles.headCell }>
++											Status
++										</th>
++										<th scope="col" style={ styles.headCell }>
++											Last check-in
++										</th>
++										<th
++											scope="col"
++											style={ { ...styles.headCell, ...styles.actionHeader } }
++										>
++											Action
++										</th>
++									</tr>
++								</thead>
++								<tbody>
++									{ rocks.map( ( rock ) => (
++										<tr key={ rock.name }>
++											<td style={ { ...styles.rowCell, ...styles.nameCell } }>
++												{ rock.name }
++											</td>
++											<td style={ styles.rowCell }>
++												<Badge intent={ statusIntent[ rock.status ] }>
++													{ rock.status }
++												</Badge>
++											</td>
++											<td style={ { ...styles.rowCell, ...styles.mutedCell } }>
++												{ rock.lastCheckIn }
++											</td>
++											<td style={ { ...styles.rowCell, ...styles.actionCell } }>
++												<Button variant="outline" tone="neutral" size="compact">
++													Check In
++												</Button>
++											</td>
++										</tr>
++									) ) }
++								</tbody>
++							</table>
++						</div>
++					</Card.Content>
++				</Card.Root>
++			</Stack>
++		</main>
++	);
 +}
 
-diff --git a/with-wpds/package.json b/with-wpds/package.json
-index 7177062a9df668f9fc7bbac6ee78366e4e467923..007d67dfc45b5865f0ceada94287029cafc68099
---- a/with-wpds/package.json
-+++ b/with-wpds/package.json
-@@ -10,6 +10,9 @@
-     "preview": "vite preview"
-   },
-   "dependencies": {
-+    "@wordpress/components": "*",
-+    "@wordpress/theme": "*",
-+    "@wordpress/ui": "*",
-     "react": "^19.2.5",
-     "react-dom": "^19.2.5"
-   },
-diff --git a/with-wpds/src/main.jsx b/with-wpds/src/main.jsx
-index b9a1a6deac8775b5598874b2bc3c7971d82cf211..a24bd477fd888abdc0126f9a255b2671f1f23f10
---- a/with-wpds/src/main.jsx
-+++ b/with-wpds/src/main.jsx
-@@ -1,5 +1,6 @@
- import { StrictMode } from 'react'
- import { createRoot } from 'react-dom/client'
-+import '@wordpress/theme/design-tokens.css'
- import './index.css'
- import App from './App.jsx'
- 
 diff --git a/with-wpds/src/screens/RockRoster.jsx b/with-wpds/src/screens/RockRoster.jsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..df63c5ecb6aa6a6f0ec876e38e5d8d6148805875
+index 0000000000000000000000000000000000000000..2437062bc2ed36358b291c9bbd4471a1deb07be5
 --- /dev/null
 +++ b/with-wpds/src/screens/RockRoster.jsx
-@@ -0,0 +1,194 @@
-+import { Button } from '@wordpress/components';
-+import { Badge, Card, Stack, Text } from '@wordpress/ui';
+@@ -0,0 +1,196 @@
++import { Badge, Button, Card, Stack, Text } from '@wordpress/ui';
 +
 +const rocks = [
-+  {
-+    id: 1,
-+    name: 'Pebbles',
-+    status: 'Thriving',
-+    lastCheckIn: '1 hour ago',
-+  },
-+  {
-+    id: 2,
-+    name: 'Boulder Jr.',
-+    status: 'Needs Attention',
-+    lastCheckIn: '8 hours ago',
-+  },
-+  {
-+    id: 3,
-+    name: 'Granite Smith',
-+    status: 'Thriving',
-+    lastCheckIn: '2 days ago',
-+  },
-+  {
-+    id: 4,
-+    name: 'Slate',
-+    status: 'Vet Required',
-+    lastCheckIn: '5 days ago',
-+  },
-+  {
-+    id: 5,
-+    name: 'Mica',
-+    status: 'Thriving',
-+    lastCheckIn: '3 hours ago',
-+  },
-+  {
-+    id: 6,
-+    name: 'Basalt',
-+    status: 'Needs Attention',
-+    lastCheckIn: '1 day ago',
-+  },
-+  {
-+    id: 7,
-+    name: 'Quartz',
-+    status: 'Thriving',
-+    lastCheckIn: '4 days ago',
-+  },
-+  {
-+    id: 8,
-+    name: 'Obsidian',
-+    status: 'Vet Required',
-+    lastCheckIn: '2 weeks ago',
-+  },
++	{
++		name: 'Pebbles',
++		status: 'Thriving',
++		lastCheckIn: '2 days ago',
++	},
++	{
++		name: 'Boulder Jr.',
++		status: 'Needs Attention',
++		lastCheckIn: '1 hour ago',
++	},
++	{
++		name: 'Granite Smith',
++		status: 'Thriving',
++		lastCheckIn: '5 days ago',
++	},
++	{
++		name: 'Slate',
++		status: 'Vet Required',
++		lastCheckIn: '3 hours ago',
++	},
++	{
++		name: 'Basalt',
++		status: 'Thriving',
++		lastCheckIn: 'Yesterday',
++	},
++	{
++		name: 'Marble Mae',
++		status: 'Needs Attention',
++		lastCheckIn: '4 days ago',
++	},
++	{
++		name: 'Quartz',
++		status: 'Thriving',
++		lastCheckIn: '12 minutes ago',
++	},
++	{
++		name: 'Obsidian',
++		status: 'Vet Required',
++		lastCheckIn: '1 week ago',
++	},
 +];
 +
 +const statusIntent = {
-+  Thriving: 'stable',
-+  'Needs Attention': 'medium',
-+  'Vet Required': 'high',
++	Thriving: 'stable',
++	'Needs Attention': 'medium',
++	'Vet Required': 'high',
++};
++
++const styles = {
++	page: {
++		minHeight: '100vh',
++		background: 'var(--wpds-color-bg-surface-neutral-weak)',
++		color: 'var(--wpds-color-fg-content-neutral)',
++		fontFamily: 'var(--wpds-typography-font-family-body)',
++		padding: 'var(--wpds-dimension-padding-2xl)',
++	},
++	shell: {
++		maxWidth: 'var(--wpds-dimension-surface-width-2xl)',
++		marginInline: 'auto',
++	},
++	header: {
++		marginBlockEnd: 'var(--wpds-dimension-gap-xl)',
++	},
++	titleGroup: {
++		minWidth: 'min(var(--wpds-dimension-surface-width-xs), 100%)',
++	},
++	subtitle: {
++		color: 'var(--wpds-color-fg-content-neutral-weak)',
++		marginBlockStart: 'var(--wpds-dimension-gap-xs)',
++	},
++	tableWrap: {
++		overflowX: 'auto',
++	},
++	table: {
++		width: '100%',
++		borderCollapse: 'collapse',
++		minWidth: 'var(--wpds-dimension-surface-width-md)',
++	},
++	headCell: {
++		borderBlockEnd:
++			'var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral)',
++		color: 'var(--wpds-color-fg-content-neutral-weak)',
++		fontFamily: 'var(--wpds-typography-font-family-body)',
++		fontSize: 'var(--wpds-typography-font-size-sm)',
++		fontWeight: 'var(--wpds-typography-font-weight-medium)',
++		lineHeight: 'var(--wpds-typography-line-height-sm)',
++		paddingBlock: 'var(--wpds-dimension-padding-sm)',
++		paddingInline: 'var(--wpds-dimension-padding-md)',
++		textAlign: 'left',
++		whiteSpace: 'nowrap',
++	},
++	rowCell: {
++		borderBlockEnd:
++			'var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak)',
++		fontFamily: 'var(--wpds-typography-font-family-body)',
++		fontSize: 'var(--wpds-typography-font-size-md)',
++		lineHeight: 'var(--wpds-typography-line-height-md)',
++		paddingBlock: 'var(--wpds-dimension-padding-md)',
++		paddingInline: 'var(--wpds-dimension-padding-md)',
++		verticalAlign: 'middle',
++	},
++	nameCell: {
++		color: 'var(--wpds-color-fg-content-neutral)',
++		fontWeight: 'var(--wpds-typography-font-weight-medium)',
++	},
++	mutedCell: {
++		color: 'var(--wpds-color-fg-content-neutral-weak)',
++	},
++	actionCell: {
++		textAlign: 'right',
++	},
++	actionHeader: {
++		textAlign: 'right',
++	},
 +};
 +
 +export default function RockRoster() {
-+  return (
-+    <main className="rock-roster-screen">
-+      <Stack direction="column" gap="xl">
-+        <Stack
-+          className="rock-roster-header"
-+          align="flex-start"
-+          justify="space-between"
-+          wrap="wrap"
-+          gap="md"
-+        >
-+          <Stack direction="column" gap="xs">
-+            <Text variant="heading-xl" render={<h1 />}>
-+              Rock Roster
-+            </Text>
-+            <Text
-+              className="rock-roster-subtitle"
-+              variant="body-md"
-+              render={<p />}
-+            >
-+              Track every rock&apos;s wellness journey
-+            </Text>
-+          </Stack>
-+          <Button __next40pxDefaultSize variant="primary">
-+            Add Rock
-+          </Button>
-+        </Stack>
++	return (
++		<main style={ styles.page }>
++			<Stack direction="column" gap="xl" style={ styles.shell }>
++				<Stack
++					align="flex-start"
++					justify="space-between"
++					wrap="wrap"
++					gap="md"
++					style={ styles.header }
++				>
++					<div style={ styles.titleGroup }>
++						<Text variant="heading-xl" render={ <h1 /> }>
++							Rock Roster
++						</Text>
++						<Text variant="body-md" render={ <p /> } style={ styles.subtitle }>
++							Track every rock&apos;s wellness journey
++						</Text>
++					</div>
++					<Button variant="solid" tone="brand">
++						Add Rock
++					</Button>
++				</Stack>
 +
-+        <Card.Root>
-+          <Card.Content>
-+            <div className="rock-roster-table-wrap">
-+              <table className="rock-roster-table">
-+                <thead>
-+                  <tr>
-+                    <th scope="col">Name</th>
-+                    <th scope="col">Status</th>
-+                    <th scope="col">Last check-in</th>
-+                    <th scope="col">Action</th>
-+                  </tr>
-+                </thead>
-+                <tbody>
-+                  {rocks.map((rock) => (
-+                    <tr key={rock.id}>
-+                      <td>
-+                        <Text variant="body-md">{rock.name}</Text>
-+                      </td>
-+                      <td>
-+                        <Badge intent={statusIntent[rock.status]}>
-+                          {rock.status}
-+                        </Badge>
-+                      </td>
-+                      <td>
-+                        <Text
-+                          className="rock-roster-muted"
-+                          variant="body-md"
-+                        >
-+                          {rock.lastCheckIn}
-+                        </Text>
-+                      </td>
-+                      <td>
-+                        <Button __next40pxDefaultSize variant="secondary">
-+                          Check In
-+                        </Button>
-+                      </td>
-+                    </tr>
-+                  ))}
-+                </tbody>
-+              </table>
-+            </div>
-+          </Card.Content>
-+        </Card.Root>
-+      </Stack>
-+
-+      <style>{`
-+        .rock-roster-screen {
-+          box-sizing: border-box;
-+          min-height: 100vh;
-+          padding: var(--wpds-dimension-padding-2xl);
-+          background: var(--wpds-color-bg-surface-neutral-weak);
-+          color: var(--wpds-color-fg-content-neutral);
-+          font-family: var(--wpds-typography-font-family-body);
-+        }
-+
-+        .rock-roster-header {
-+          inline-size: 100%;
-+        }
-+
-+        .rock-roster-subtitle,
-+        .rock-roster-muted {
-+          color: var(--wpds-color-fg-content-neutral-weak);
-+        }
-+
-+        .rock-roster-table-wrap {
-+          inline-size: 100%;
-+          overflow-x: auto;
-+        }
-+
-+        .rock-roster-table {
-+          inline-size: 100%;
-+          min-inline-size: var(--wpds-dimension-surface-width-md);
-+          border-collapse: collapse;
-+        }
-+
-+        .rock-roster-table th,
-+        .rock-roster-table td {
-+          padding-block: var(--wpds-dimension-padding-md);
-+          padding-inline: var(--wpds-dimension-padding-lg);
-+          border-block-end: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak);
-+          text-align: start;
-+          vertical-align: middle;
-+          white-space: nowrap;
-+        }
-+
-+        .rock-roster-table th {
-+          color: var(--wpds-color-fg-content-neutral-weak);
-+          font-family: var(--wpds-typography-font-family-body);
-+          font-size: var(--wpds-typography-font-size-sm);
-+          font-weight: var(--wpds-typography-font-weight-medium);
-+          line-height: var(--wpds-typography-line-height-sm);
-+          background: var(--wpds-color-bg-surface-neutral);
-+        }
-+
-+        .rock-roster-table tbody tr:last-child td {
-+          border-block-end: 0;
-+        }
-+
-+        .rock-roster-table td:last-child,
-+        .rock-roster-table th:last-child {
-+          text-align: end;
-+        }
-+      `}</style>
-+    </main>
-+  );
++				<Card.Root render={ <section aria-label="Rock roster list" /> }>
++					<Card.Content>
++						<div style={ styles.tableWrap }>
++							<table style={ styles.table }>
++								<thead>
++									<tr>
++										<th scope="col" style={ styles.headCell }>
++											Name
++										</th>
++										<th scope="col" style={ styles.headCell }>
++											Status
++										</th>
++										<th scope="col" style={ styles.headCell }>
++											Last check-in
++										</th>
++										<th
++											scope="col"
++											style={ { ...styles.headCell, ...styles.actionHeader } }
++										>
++											Action
++										</th>
++									</tr>
++								</thead>
++								<tbody>
++									{ rocks.map( ( rock ) => (
++										<tr key={ rock.name }>
++											<td style={ { ...styles.rowCell, ...styles.nameCell } }>
++												{ rock.name }
++											</td>
++											<td style={ styles.rowCell }>
++												<Badge intent={ statusIntent[ rock.status ] }>
++													{ rock.status }
++												</Badge>
++											</td>
++											<td style={ { ...styles.rowCell, ...styles.mutedCell } }>
++												{ rock.lastCheckIn }
++											</td>
++											<td style={ { ...styles.rowCell, ...styles.actionCell } }>
++												<Button variant="outline" tone="neutral" size="compact">
++													Check In
++												</Button>
++											</td>
++										</tr>
++									) ) }
++								</tbody>
++							</table>
++						</div>
++					</Card.Content>
++				</Card.Root>
++			</Stack>
++		</main>
++	);
 +}
 
 codex
-The screen and setup edits are in place. I’m running a build now to catch JSX or import issues; given the failed install, I expect any failure to be dependency resolution rather than component syntax.
+The screen file is in place. I’m running the project checks now; if the build fails because `App.jsx` imports the other screen stubs that don’t exist yet, I’ll call that out without modifying unauthorized files.
 exec
-/bin/zsh -lc 'git diff -- package.json src/main.jsx src/screens/RockRoster.jsx' in /Users/shaun/Developer/Projects/geode/with-wpds
- succeeded in 0ms:
-diff --git a/with-wpds/package.json b/with-wpds/package.json
-index 7177062..007d67d 100644
---- a/with-wpds/package.json
-+++ b/with-wpds/package.json
-@@ -10,6 +10,9 @@
-     "preview": "vite preview"
-   },
-   "dependencies": {
-+    "@wordpress/components": "*",
-+    "@wordpress/theme": "*",
-+    "@wordpress/ui": "*",
-     "react": "^19.2.5",
-     "react-dom": "^19.2.5"
-   },
-diff --git a/with-wpds/src/main.jsx b/with-wpds/src/main.jsx
-index b9a1a6d..a24bd47 100644
---- a/with-wpds/src/main.jsx
-+++ b/with-wpds/src/main.jsx
-@@ -1,5 +1,6 @@
- import { StrictMode } from 'react'
- import { createRoot } from 'react-dom/client'
-+import '@wordpress/theme/design-tokens.css'
- import './index.css'
- import App from './App.jsx'
- 
-
+/bin/zsh -lc 'npm run lint' in /Users/shaun/Developer/Projects/geode/with-wpds
 exec
 /bin/zsh -lc 'npm run build' in /Users/shaun/Developer/Projects/geode/with-wpds
-exec
-/bin/zsh -lc 'git status --short' in /Users/shaun/Developer/Projects/geode/with-wpds
- succeeded in 0ms:
- M .codex/config.toml
- M package.json
- M src/main.jsx
-?? ../transcripts/with-wpds/
-?? src/screens/RockRoster.jsx
-
-diff --git a/with-wpds/package.json b/with-wpds/package.json
-index 7177062a9df668f9fc7bbac6ee78366e4e467923..007d67dfc45b5865f0ceada94287029cafc68099
---- a/with-wpds/package.json
-+++ b/with-wpds/package.json
-@@ -10,6 +10,9 @@
-     "preview": "vite preview"
-   },
-   "dependencies": {
-+    "@wordpress/components": "*",
-+    "@wordpress/theme": "*",
-+    "@wordpress/ui": "*",
-     "react": "^19.2.5",
-     "react-dom": "^19.2.5"
-   },
-diff --git a/with-wpds/src/main.jsx b/with-wpds/src/main.jsx
-index b9a1a6deac8775b5598874b2bc3c7971d82cf211..a24bd477fd888abdc0126f9a255b2671f1f23f10
---- a/with-wpds/src/main.jsx
-+++ b/with-wpds/src/main.jsx
-@@ -1,5 +1,6 @@
- import { StrictMode } from 'react'
- import { createRoot } from 'react-dom/client'
-+import '@wordpress/theme/design-tokens.css'
- import './index.css'
- import App from './App.jsx'
- 
-diff --git a/with-wpds/src/screens/RockRoster.jsx b/with-wpds/src/screens/RockRoster.jsx
-new file mode 100644
-index 0000000000000000000000000000000000000000..df63c5ecb6aa6a6f0ec876e38e5d8d6148805875
---- /dev/null
-+++ b/with-wpds/src/screens/RockRoster.jsx
-@@ -0,0 +1,194 @@
-+import { Button } from '@wordpress/components';
-+import { Badge, Card, Stack, Text } from '@wordpress/ui';
-+
-+const rocks = [
-+  {
-+    id: 1,
-+    name: 'Pebbles',
-+    status: 'Thriving',
-+    lastCheckIn: '1 hour ago',
-+  },
-+  {
-+    id: 2,
-+    name: 'Boulder Jr.',
-+    status: 'Needs Attention',
-+    lastCheckIn: '8 hours ago',
-+  },
-+  {
-+    id: 3,
-+    name: 'Granite Smith',
-+    status: 'Thriving',
-+    lastCheckIn: '2 days ago',
-+  },
-+  {
-+    id: 4,
-+    name: 'Slate',
-+    status: 'Vet Required',
-+    lastCheckIn: '5 days ago',
-+  },
-+  {
-+    id: 5,
-+    name: 'Mica',
-+    status: 'Thriving',
-+    lastCheckIn: '3 hours ago',
-+  },
-+  {
-+    id: 6,
-+    name: 'Basalt',
-+    status: 'Needs Attention',
-+    lastCheckIn: '1 day ago',
-+  },
-+  {
-+    id: 7,
-+    name: 'Quartz',
-+    status: 'Thriving',
-+    lastCheckIn: '4 days ago',
-+  },
-+  {
-+    id: 8,
-+    name: 'Obsidian',
-+    status: 'Vet Required',
-+    lastCheckIn: '2 weeks ago',
-+  },
-+];
-+
-+const statusIntent = {
-+  Thriving: 'stable',
-+  'Needs Attention': 'medium',
-+  'Vet Required': 'high',
-+};
-+
-+export default function RockRoster() {
-+  return (
-+    <main className="rock-roster-screen">
-+      <Stack direction="column" gap="xl">
-+        <Stack
-+          className="rock-roster-header"
-+          align="flex-start"
-+          justify="space-between"
-+          wrap="wrap"
-+          gap="md"
-+        >
-+          <Stack direction="column" gap="xs">
-+            <Text variant="heading-xl" render={<h1 />}>
-+              Rock Roster
-+            </Text>
-+            <Text
-+              className="rock-roster-subtitle"
-+              variant="body-md"
-+              render={<p />}
-+            >
-+              Track every rock&apos;s wellness journey
-+            </Text>
-+          </Stack>
-+          <Button __next40pxDefaultSize variant="primary">
-+            Add Rock
-+          </Button>
-+        </Stack>
-+
-+        <Card.Root>
-+          <Card.Content>
-+            <div className="rock-roster-table-wrap">
-+              <table className="rock-roster-table">
-+                <thead>
-+                  <tr>
-+                    <th scope="col">Name</th>
-+                    <th scope="col">Status</th>
-+                    <th scope="col">Last check-in</th>
-+                    <th scope="col">Action</th>
-+                  </tr>
-+                </thead>
-+                <tbody>
-+                  {rocks.map((rock) => (
-+                    <tr key={rock.id}>
-+                      <td>
-+                        <Text variant="body-md">{rock.name}</Text>
-+                      </td>
-+                      <td>
-+                        <Badge intent={statusIntent[rock.status]}>
-+                          {rock.status}
-+                        </Badge>
-+                      </td>
-+                      <td>
-+                        <Text
-+                          className="rock-roster-muted"
-+                          variant="body-md"
-+                        >
-+                          {rock.lastCheckIn}
-+                        </Text>
-+                      </td>
-+                      <td>
-+                        <Button __next40pxDefaultSize variant="secondary">
-+                          Check In
-+                        </Button>
-+                      </td>
-+                    </tr>
-+                  ))}
-+                </tbody>
-+              </table>
-+            </div>
-+          </Card.Content>
-+        </Card.Root>
-+      </Stack>
-+
-+      <style>{`
-+        .rock-roster-screen {
-+          box-sizing: border-box;
-+          min-height: 100vh;
-+          padding: var(--wpds-dimension-padding-2xl);
-+          background: var(--wpds-color-bg-surface-neutral-weak);
-+          color: var(--wpds-color-fg-content-neutral);
-+          font-family: var(--wpds-typography-font-family-body);
-+        }
-+
-+        .rock-roster-header {
-+          inline-size: 100%;
-+        }
-+
-+        .rock-roster-subtitle,
-+        .rock-roster-muted {
-+          color: var(--wpds-color-fg-content-neutral-weak);
-+        }
-+
-+        .rock-roster-table-wrap {
-+          inline-size: 100%;
-+          overflow-x: auto;
-+        }
-+
-+        .rock-roster-table {
-+          inline-size: 100%;
-+          min-inline-size: var(--wpds-dimension-surface-width-md);
-+          border-collapse: collapse;
-+        }
-+
-+        .rock-roster-table th,
-+        .rock-roster-table td {
-+          padding-block: var(--wpds-dimension-padding-md);
-+          padding-inline: var(--wpds-dimension-padding-lg);
-+          border-block-end: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak);
-+          text-align: start;
-+          vertical-align: middle;
-+          white-space: nowrap;
-+        }
-+
-+        .rock-roster-table th {
-+          color: var(--wpds-color-fg-content-neutral-weak);
-+          font-family: var(--wpds-typography-font-family-body);
-+          font-size: var(--wpds-typography-font-size-sm);
-+          font-weight: var(--wpds-typography-font-weight-medium);
-+          line-height: var(--wpds-typography-line-height-sm);
-+          background: var(--wpds-color-bg-surface-neutral);
-+        }
-+
-+        .rock-roster-table tbody tr:last-child td {
-+          border-block-end: 0;
-+        }
-+
-+        .rock-roster-table td:last-child,
-+        .rock-roster-table th:last-child {
-+          text-align: end;
-+        }
-+      `}</style>
-+    </main>
-+  );
-+}
-
- exited 1 in 196ms:
+ exited 1 in 756ms:
 vite v8.0.10 building client environment for production...
 [2Ktransforming...✓ 16 modules transformed.
-✗ Build failed in 29ms
+✗ Build failed in 25ms
 error during build:
 Build failed with 2 errors:
 
@@ -1371,438 +1136,210 @@ Build failed with 2 errors:
   errors: [Getter/Setter]
 }
 
-codex
-The build reached the app bundle but failed because `src/App.jsx` imports two screens that are not present: `WellnessDashboard.jsx` and `CareSettings.jsx`. That is outside the allowed edit list for this request, so I’m leaving it untouched and doing targeted checks on the new screen instead.
-exec
-/bin/zsh -lc "find node_modules/@wordpress -maxdepth 1 -type d 2>/dev/null | sort | sed -n '1,80p'" in /Users/shaun/Developer/Projects/geode/with-wpds
- succeeded in 0ms:
-exec
-/bin/zsh -lc 'npm run lint' in /Users/shaun/Developer/Projects/geode/with-wpds
-exec
-/bin/zsh -lc "sed -n '1,260p' src/screens/RockRoster.jsx" in /Users/shaun/Developer/Projects/geode/with-wpds
- succeeded in 0ms:
-import { Button } from '@wordpress/components';
-import { Badge, Card, Stack, Text } from '@wordpress/ui';
-
-const rocks = [
-  {
-    id: 1,
-    name: 'Pebbles',
-    status: 'Thriving',
-    lastCheckIn: '1 hour ago',
-  },
-  {
-    id: 2,
-    name: 'Boulder Jr.',
-    status: 'Needs Attention',
-    lastCheckIn: '8 hours ago',
-  },
-  {
-    id: 3,
-    name: 'Granite Smith',
-    status: 'Thriving',
-    lastCheckIn: '2 days ago',
-  },
-  {
-    id: 4,
-    name: 'Slate',
-    status: 'Vet Required',
-    lastCheckIn: '5 days ago',
-  },
-  {
-    id: 5,
-    name: 'Mica',
-    status: 'Thriving',
-    lastCheckIn: '3 hours ago',
-  },
-  {
-    id: 6,
-    name: 'Basalt',
-    status: 'Needs Attention',
-    lastCheckIn: '1 day ago',
-  },
-  {
-    id: 7,
-    name: 'Quartz',
-    status: 'Thriving',
-    lastCheckIn: '4 days ago',
-  },
-  {
-    id: 8,
-    name: 'Obsidian',
-    status: 'Vet Required',
-    lastCheckIn: '2 weeks ago',
-  },
-];
-
-const statusIntent = {
-  Thriving: 'stable',
-  'Needs Attention': 'medium',
-  'Vet Required': 'high',
-};
-
-export default function RockRoster() {
-  return (
-    <main className="rock-roster-screen">
-      <Stack direction="column" gap="xl">
-        <Stack
-          className="rock-roster-header"
-          align="flex-start"
-          justify="space-between"
-          wrap="wrap"
-          gap="md"
-        >
-          <Stack direction="column" gap="xs">
-            <Text variant="heading-xl" render={<h1 />}>
-              Rock Roster
-            </Text>
-            <Text
-              className="rock-roster-subtitle"
-              variant="body-md"
-              render={<p />}
-            >
-              Track every rock&apos;s wellness journey
-            </Text>
-          </Stack>
-          <Button __next40pxDefaultSize variant="primary">
-            Add Rock
-          </Button>
-        </Stack>
-
-        <Card.Root>
-          <Card.Content>
-            <div className="rock-roster-table-wrap">
-              <table className="rock-roster-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Name</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Last check-in</th>
-                    <th scope="col">Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rocks.map((rock) => (
-                    <tr key={rock.id}>
-                      <td>
-                        <Text variant="body-md">{rock.name}</Text>
-                      </td>
-                      <td>
-                        <Badge intent={statusIntent[rock.status]}>
-                          {rock.status}
-                        </Badge>
-                      </td>
-                      <td>
-                        <Text
-                          className="rock-roster-muted"
-                          variant="body-md"
-                        >
-                          {rock.lastCheckIn}
-                        </Text>
-                      </td>
-                      <td>
-                        <Button __next40pxDefaultSize variant="secondary">
-                          Check In
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Card.Content>
-        </Card.Root>
-      </Stack>
-
-      <style>{`
-        .rock-roster-screen {
-          box-sizing: border-box;
-          min-height: 100vh;
-          padding: var(--wpds-dimension-padding-2xl);
-          background: var(--wpds-color-bg-surface-neutral-weak);
-          color: var(--wpds-color-fg-content-neutral);
-          font-family: var(--wpds-typography-font-family-body);
-        }
-
-        .rock-roster-header {
-          inline-size: 100%;
-        }
-
-        .rock-roster-subtitle,
-        .rock-roster-muted {
-          color: var(--wpds-color-fg-content-neutral-weak);
-        }
-
-        .rock-roster-table-wrap {
-          inline-size: 100%;
-          overflow-x: auto;
-        }
-
-        .rock-roster-table {
-          inline-size: 100%;
-          min-inline-size: var(--wpds-dimension-surface-width-md);
-          border-collapse: collapse;
-        }
-
-        .rock-roster-table th,
-        .rock-roster-table td {
-          padding-block: var(--wpds-dimension-padding-md);
-          padding-inline: var(--wpds-dimension-padding-lg);
-          border-block-end: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak);
-          text-align: start;
-          vertical-align: middle;
-          white-space: nowrap;
-        }
-
-        .rock-roster-table th {
-          color: var(--wpds-color-fg-content-neutral-weak);
-          font-family: var(--wpds-typography-font-family-body);
-          font-size: var(--wpds-typography-font-size-sm);
-          font-weight: var(--wpds-typography-font-weight-medium);
-          line-height: var(--wpds-typography-line-height-sm);
-          background: var(--wpds-color-bg-surface-neutral);
-        }
-
-        .rock-roster-table tbody tr:last-child td {
-          border-block-end: 0;
-        }
-
-        .rock-roster-table td:last-child,
-        .rock-roster-table th:last-child {
-          text-align: end;
-        }
-      `}</style>
-    </main>
-  );
-}
-
-diff --git a/with-wpds/package.json b/with-wpds/package.json
-index 7177062a9df668f9fc7bbac6ee78366e4e467923..007d67dfc45b5865f0ceada94287029cafc68099
---- a/with-wpds/package.json
-+++ b/with-wpds/package.json
-@@ -10,6 +10,9 @@
-     "preview": "vite preview"
-   },
-   "dependencies": {
-+    "@wordpress/components": "*",
-+    "@wordpress/theme": "*",
-+    "@wordpress/ui": "*",
-     "react": "^19.2.5",
-     "react-dom": "^19.2.5"
-   },
-diff --git a/with-wpds/src/main.jsx b/with-wpds/src/main.jsx
-index b9a1a6deac8775b5598874b2bc3c7971d82cf211..a24bd477fd888abdc0126f9a255b2671f1f23f10
---- a/with-wpds/src/main.jsx
-+++ b/with-wpds/src/main.jsx
-@@ -1,5 +1,6 @@
- import { StrictMode } from 'react'
- import { createRoot } from 'react-dom/client'
-+import '@wordpress/theme/design-tokens.css'
- import './index.css'
- import App from './App.jsx'
- 
 diff --git a/with-wpds/src/screens/RockRoster.jsx b/with-wpds/src/screens/RockRoster.jsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..df63c5ecb6aa6a6f0ec876e38e5d8d6148805875
+index 0000000000000000000000000000000000000000..2437062bc2ed36358b291c9bbd4471a1deb07be5
 --- /dev/null
 +++ b/with-wpds/src/screens/RockRoster.jsx
-@@ -0,0 +1,194 @@
-+import { Button } from '@wordpress/components';
-+import { Badge, Card, Stack, Text } from '@wordpress/ui';
+@@ -0,0 +1,196 @@
++import { Badge, Button, Card, Stack, Text } from '@wordpress/ui';
 +
 +const rocks = [
-+  {
-+    id: 1,
-+    name: 'Pebbles',
-+    status: 'Thriving',
-+    lastCheckIn: '1 hour ago',
-+  },
-+  {
-+    id: 2,
-+    name: 'Boulder Jr.',
-+    status: 'Needs Attention',
-+    lastCheckIn: '8 hours ago',
-+  },
-+  {
-+    id: 3,
-+    name: 'Granite Smith',
-+    status: 'Thriving',
-+    lastCheckIn: '2 days ago',
-+  },
-+  {
-+    id: 4,
-+    name: 'Slate',
-+    status: 'Vet Required',
-+    lastCheckIn: '5 days ago',
-+  },
-+  {
-+    id: 5,
-+    name: 'Mica',
-+    status: 'Thriving',
-+    lastCheckIn: '3 hours ago',
-+  },
-+  {
-+    id: 6,
-+    name: 'Basalt',
-+    status: 'Needs Attention',
-+    lastCheckIn: '1 day ago',
-+  },
-+  {
-+    id: 7,
-+    name: 'Quartz',
-+    status: 'Thriving',
-+    lastCheckIn: '4 days ago',
-+  },
-+  {
-+    id: 8,
-+    name: 'Obsidian',
-+    status: 'Vet Required',
-+    lastCheckIn: '2 weeks ago',
-+  },
++	{
++		name: 'Pebbles',
++		status: 'Thriving',
++		lastCheckIn: '2 days ago',
++	},
++	{
++		name: 'Boulder Jr.',
++		status: 'Needs Attention',
++		lastCheckIn: '1 hour ago',
++	},
++	{
++		name: 'Granite Smith',
++		status: 'Thriving',
++		lastCheckIn: '5 days ago',
++	},
++	{
++		name: 'Slate',
++		status: 'Vet Required',
++		lastCheckIn: '3 hours ago',
++	},
++	{
++		name: 'Basalt',
++		status: 'Thriving',
++		lastCheckIn: 'Yesterday',
++	},
++	{
++		name: 'Marble Mae',
++		status: 'Needs Attention',
++		lastCheckIn: '4 days ago',
++	},
++	{
++		name: 'Quartz',
++		status: 'Thriving',
++		lastCheckIn: '12 minutes ago',
++	},
++	{
++		name: 'Obsidian',
++		status: 'Vet Required',
++		lastCheckIn: '1 week ago',
++	},
 +];
 +
 +const statusIntent = {
-+  Thriving: 'stable',
-+  'Needs Attention': 'medium',
-+  'Vet Required': 'high',
++	Thriving: 'stable',
++	'Needs Attention': 'medium',
++	'Vet Required': 'high',
++};
++
++const styles = {
++	page: {
++		minHeight: '100vh',
++		background: 'var(--wpds-color-bg-surface-neutral-weak)',
++		color: 'var(--wpds-color-fg-content-neutral)',
++		fontFamily: 'var(--wpds-typography-font-family-body)',
++		padding: 'var(--wpds-dimension-padding-2xl)',
++	},
++	shell: {
++		maxWidth: 'var(--wpds-dimension-surface-width-2xl)',
++		marginInline: 'auto',
++	},
++	header: {
++		marginBlockEnd: 'var(--wpds-dimension-gap-xl)',
++	},
++	titleGroup: {
++		minWidth: 'min(var(--wpds-dimension-surface-width-xs), 100%)',
++	},
++	subtitle: {
++		color: 'var(--wpds-color-fg-content-neutral-weak)',
++		marginBlockStart: 'var(--wpds-dimension-gap-xs)',
++	},
++	tableWrap: {
++		overflowX: 'auto',
++	},
++	table: {
++		width: '100%',
++		borderCollapse: 'collapse',
++		minWidth: 'var(--wpds-dimension-surface-width-md)',
++	},
++	headCell: {
++		borderBlockEnd:
++			'var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral)',
++		color: 'var(--wpds-color-fg-content-neutral-weak)',
++		fontFamily: 'var(--wpds-typography-font-family-body)',
++		fontSize: 'var(--wpds-typography-font-size-sm)',
++		fontWeight: 'var(--wpds-typography-font-weight-medium)',
++		lineHeight: 'var(--wpds-typography-line-height-sm)',
++		paddingBlock: 'var(--wpds-dimension-padding-sm)',
++		paddingInline: 'var(--wpds-dimension-padding-md)',
++		textAlign: 'left',
++		whiteSpace: 'nowrap',
++	},
++	rowCell: {
++		borderBlockEnd:
++			'var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak)',
++		fontFamily: 'var(--wpds-typography-font-family-body)',
++		fontSize: 'var(--wpds-typography-font-size-md)',
++		lineHeight: 'var(--wpds-typography-line-height-md)',
++		paddingBlock: 'var(--wpds-dimension-padding-md)',
++		paddingInline: 'var(--wpds-dimension-padding-md)',
++		verticalAlign: 'middle',
++	},
++	nameCell: {
++		color: 'var(--wpds-color-fg-content-neutral)',
++		fontWeight: 'var(--wpds-typography-font-weight-medium)',
++	},
++	mutedCell: {
++		color: 'var(--wpds-color-fg-content-neutral-weak)',
++	},
++	actionCell: {
++		textAlign: 'right',
++	},
++	actionHeader: {
++		textAlign: 'right',
++	},
 +};
 +
 +export default function RockRoster() {
-+  return (
-+    <main className="rock-roster-screen">
-+      <Stack direction="column" gap="xl">
-+        <Stack
-+          className="rock-roster-header"
-+          align="flex-start"
-+          justify="space-between"
-+          wrap="wrap"
-+          gap="md"
-+        >
-+          <Stack direction="column" gap="xs">
-+            <Text variant="heading-xl" render={<h1 />}>
-+              Rock Roster
-+            </Text>
-+            <Text
-+              className="rock-roster-subtitle"
-+              variant="body-md"
-+              render={<p />}
-+            >
-+              Track every rock&apos;s wellness journey
-+            </Text>
-+          </Stack>
-+          <Button __next40pxDefaultSize variant="primary">
-+            Add Rock
-+          </Button>
-+        </Stack>
++	return (
++		<main style={ styles.page }>
++			<Stack direction="column" gap="xl" style={ styles.shell }>
++				<Stack
++					align="flex-start"
++					justify="space-between"
++					wrap="wrap"
++					gap="md"
++					style={ styles.header }
++				>
++					<div style={ styles.titleGroup }>
++						<Text variant="heading-xl" render={ <h1 /> }>
++							Rock Roster
++						</Text>
++						<Text variant="body-md" render={ <p /> } style={ styles.subtitle }>
++							Track every rock&apos;s wellness journey
++						</Text>
++					</div>
++					<Button variant="solid" tone="brand">
++						Add Rock
++					</Button>
++				</Stack>
 +
-+        <Card.Root>
-+          <Card.Content>
-+            <div className="rock-roster-table-wrap">
-+              <table className="rock-roster-table">
-+                <thead>
-+                  <tr>
-+                    <th scope="col">Name</th>
-+                    <th scope="col">Status</th>
-+                    <th scope="col">Last check-in</th>
-+                    <th scope="col">Action</th>
-+                  </tr>
-+                </thead>
-+                <tbody>
-+                  {rocks.map((rock) => (
-+                    <tr key={rock.id}>
-+                      <td>
-+                        <Text variant="body-md">{rock.name}</Text>
-+                      </td>
-+                      <td>
-+                        <Badge intent={statusIntent[rock.status]}>
-+                          {rock.status}
-+                        </Badge>
-+                      </td>
-+                      <td>
-+                        <Text
-+                          className="rock-roster-muted"
-+                          variant="body-md"
-+                        >
-+                          {rock.lastCheckIn}
-+                        </Text>
-+                      </td>
-+                      <td>
-+                        <Button __next40pxDefaultSize variant="secondary">
-+                          Check In
-+                        </Button>
-+                      </td>
-+                    </tr>
-+                  ))}
-+                </tbody>
-+              </table>
-+            </div>
-+          </Card.Content>
-+        </Card.Root>
-+      </Stack>
-+
-+      <style>{`
-+        .rock-roster-screen {
-+          box-sizing: border-box;
-+          min-height: 100vh;
-+          padding: var(--wpds-dimension-padding-2xl);
-+          background: var(--wpds-color-bg-surface-neutral-weak);
-+          color: var(--wpds-color-fg-content-neutral);
-+          font-family: var(--wpds-typography-font-family-body);
-+        }
-+
-+        .rock-roster-header {
-+          inline-size: 100%;
-+        }
-+
-+        .rock-roster-subtitle,
-+        .rock-roster-muted {
-+          color: var(--wpds-color-fg-content-neutral-weak);
-+        }
-+
-+        .rock-roster-table-wrap {
-+          inline-size: 100%;
-+          overflow-x: auto;
-+        }
-+
-+        .rock-roster-table {
-+          inline-size: 100%;
-+          min-inline-size: var(--wpds-dimension-surface-width-md);
-+          border-collapse: collapse;
-+        }
-+
-+        .rock-roster-table th,
-+        .rock-roster-table td {
-+          padding-block: var(--wpds-dimension-padding-md);
-+          padding-inline: var(--wpds-dimension-padding-lg);
-+          border-block-end: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak);
-+          text-align: start;
-+          vertical-align: middle;
-+          white-space: nowrap;
-+        }
-+
-+        .rock-roster-table th {
-+          color: var(--wpds-color-fg-content-neutral-weak);
-+          font-family: var(--wpds-typography-font-family-body);
-+          font-size: var(--wpds-typography-font-size-sm);
-+          font-weight: var(--wpds-typography-font-weight-medium);
-+          line-height: var(--wpds-typography-line-height-sm);
-+          background: var(--wpds-color-bg-surface-neutral);
-+        }
-+
-+        .rock-roster-table tbody tr:last-child td {
-+          border-block-end: 0;
-+        }
-+
-+        .rock-roster-table td:last-child,
-+        .rock-roster-table th:last-child {
-+          text-align: end;
-+        }
-+      `}</style>
-+    </main>
-+  );
++				<Card.Root render={ <section aria-label="Rock roster list" /> }>
++					<Card.Content>
++						<div style={ styles.tableWrap }>
++							<table style={ styles.table }>
++								<thead>
++									<tr>
++										<th scope="col" style={ styles.headCell }>
++											Name
++										</th>
++										<th scope="col" style={ styles.headCell }>
++											Status
++										</th>
++										<th scope="col" style={ styles.headCell }>
++											Last check-in
++										</th>
++										<th
++											scope="col"
++											style={ { ...styles.headCell, ...styles.actionHeader } }
++										>
++											Action
++										</th>
++									</tr>
++								</thead>
++								<tbody>
++									{ rocks.map( ( rock ) => (
++										<tr key={ rock.name }>
++											<td style={ { ...styles.rowCell, ...styles.nameCell } }>
++												{ rock.name }
++											</td>
++											<td style={ styles.rowCell }>
++												<Badge intent={ statusIntent[ rock.status ] }>
++													{ rock.status }
++												</Badge>
++											</td>
++											<td style={ { ...styles.rowCell, ...styles.mutedCell } }>
++												{ rock.lastCheckIn }
++											</td>
++											<td style={ { ...styles.rowCell, ...styles.actionCell } }>
++												<Button variant="outline" tone="neutral" size="compact">
++													Check In
++												</Button>
++											</td>
++										</tr>
++									) ) }
++								</tbody>
++							</table>
++						</div>
++					</Card.Content>
++				</Card.Root>
++			</Stack>
++		</main>
++	);
 +}
 
- exited 1 in 1134ms:
+ exited 1 in 1523ms:
 
 /Users/shaun/Developer/Projects/geode/with-wpds/.codex/.tmp/plugins/plugins/figma/skills/figma-generate-library/scripts/bindVariablesToComponent.js
   28:16  error  'bindVariablesToComponent' is defined but never used  no-unused-vars
@@ -1992,1225 +1529,655 @@ index 0000000000000000000000000000000000000000..df63c5ecb6aa6a6f0ec876e38e5d8d61
 ✖ 125 problems (125 errors, 0 warnings)
 
 
+codex
+The full-project checks are blocked by pre-existing scope outside the allowed deliverable: lint is walking `.codex` plugin files, and Vite cannot resolve the two other screens already imported by `App.jsx`. I’m running a targeted lint on the new screen so we at least verify this file directly.
 exec
-/bin/zsh -lc "node -e \"const p=require('./package-lock.json'); console.log(Boolean(p.packages['node_modules/@wordpress/ui']), Boolean(p.packages['node_modules/@wordpress/theme']), Boolean(p.packages['node_modules/@wordpress/components']))\"" in /Users/shaun/Developer/Projects/geode/with-wpds
- succeeded in 0ms:
-false false false
-
-exec
-/bin/zsh -lc 'git diff -- src/screens/RockRoster.jsx' in /Users/shaun/Developer/Projects/geode/with-wpds
- succeeded in 0ms:
-exec
-/bin/zsh -lc 'npx eslint src/screens/RockRoster.jsx src/main.jsx' in /Users/shaun/Developer/Projects/geode/with-wpds
-diff --git a/with-wpds/package.json b/with-wpds/package.json
-index 7177062a9df668f9fc7bbac6ee78366e4e467923..007d67dfc45b5865f0ceada94287029cafc68099
---- a/with-wpds/package.json
-+++ b/with-wpds/package.json
-@@ -10,6 +10,9 @@
-     "preview": "vite preview"
-   },
-   "dependencies": {
-+    "@wordpress/components": "*",
-+    "@wordpress/theme": "*",
-+    "@wordpress/ui": "*",
-     "react": "^19.2.5",
-     "react-dom": "^19.2.5"
-   },
-diff --git a/with-wpds/src/main.jsx b/with-wpds/src/main.jsx
-index b9a1a6deac8775b5598874b2bc3c7971d82cf211..a24bd477fd888abdc0126f9a255b2671f1f23f10
---- a/with-wpds/src/main.jsx
-+++ b/with-wpds/src/main.jsx
-@@ -1,5 +1,6 @@
- import { StrictMode } from 'react'
- import { createRoot } from 'react-dom/client'
-+import '@wordpress/theme/design-tokens.css'
- import './index.css'
- import App from './App.jsx'
- 
+/bin/zsh -lc 'npx eslint src/screens/RockRoster.jsx' in /Users/shaun/Developer/Projects/geode/with-wpds
 diff --git a/with-wpds/src/screens/RockRoster.jsx b/with-wpds/src/screens/RockRoster.jsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..df63c5ecb6aa6a6f0ec876e38e5d8d6148805875
+index 0000000000000000000000000000000000000000..2437062bc2ed36358b291c9bbd4471a1deb07be5
 --- /dev/null
 +++ b/with-wpds/src/screens/RockRoster.jsx
-@@ -0,0 +1,194 @@
-+import { Button } from '@wordpress/components';
-+import { Badge, Card, Stack, Text } from '@wordpress/ui';
+@@ -0,0 +1,196 @@
++import { Badge, Button, Card, Stack, Text } from '@wordpress/ui';
 +
 +const rocks = [
-+  {
-+    id: 1,
-+    name: 'Pebbles',
-+    status: 'Thriving',
-+    lastCheckIn: '1 hour ago',
-+  },
-+  {
-+    id: 2,
-+    name: 'Boulder Jr.',
-+    status: 'Needs Attention',
-+    lastCheckIn: '8 hours ago',
-+  },
-+  {
-+    id: 3,
-+    name: 'Granite Smith',
-+    status: 'Thriving',
-+    lastCheckIn: '2 days ago',
-+  },
-+  {
-+    id: 4,
-+    name: 'Slate',
-+    status: 'Vet Required',
-+    lastCheckIn: '5 days ago',
-+  },
-+  {
-+    id: 5,
-+    name: 'Mica',
-+    status: 'Thriving',
-+    lastCheckIn: '3 hours ago',
-+  },
-+  {
-+    id: 6,
-+    name: 'Basalt',
-+    status: 'Needs Attention',
-+    lastCheckIn: '1 day ago',
-+  },
-+  {
-+    id: 7,
-+    name: 'Quartz',
-+    status: 'Thriving',
-+    lastCheckIn: '4 days ago',
-+  },
-+  {
-+    id: 8,
-+    name: 'Obsidian',
-+    status: 'Vet Required',
-+    lastCheckIn: '2 weeks ago',
-+  },
++	{
++		name: 'Pebbles',
++		status: 'Thriving',
++		lastCheckIn: '2 days ago',
++	},
++	{
++		name: 'Boulder Jr.',
++		status: 'Needs Attention',
++		lastCheckIn: '1 hour ago',
++	},
++	{
++		name: 'Granite Smith',
++		status: 'Thriving',
++		lastCheckIn: '5 days ago',
++	},
++	{
++		name: 'Slate',
++		status: 'Vet Required',
++		lastCheckIn: '3 hours ago',
++	},
++	{
++		name: 'Basalt',
++		status: 'Thriving',
++		lastCheckIn: 'Yesterday',
++	},
++	{
++		name: 'Marble Mae',
++		status: 'Needs Attention',
++		lastCheckIn: '4 days ago',
++	},
++	{
++		name: 'Quartz',
++		status: 'Thriving',
++		lastCheckIn: '12 minutes ago',
++	},
++	{
++		name: 'Obsidian',
++		status: 'Vet Required',
++		lastCheckIn: '1 week ago',
++	},
 +];
 +
 +const statusIntent = {
-+  Thriving: 'stable',
-+  'Needs Attention': 'medium',
-+  'Vet Required': 'high',
++	Thriving: 'stable',
++	'Needs Attention': 'medium',
++	'Vet Required': 'high',
++};
++
++const styles = {
++	page: {
++		minHeight: '100vh',
++		background: 'var(--wpds-color-bg-surface-neutral-weak)',
++		color: 'var(--wpds-color-fg-content-neutral)',
++		fontFamily: 'var(--wpds-typography-font-family-body)',
++		padding: 'var(--wpds-dimension-padding-2xl)',
++	},
++	shell: {
++		maxWidth: 'var(--wpds-dimension-surface-width-2xl)',
++		marginInline: 'auto',
++	},
++	header: {
++		marginBlockEnd: 'var(--wpds-dimension-gap-xl)',
++	},
++	titleGroup: {
++		minWidth: 'min(var(--wpds-dimension-surface-width-xs), 100%)',
++	},
++	subtitle: {
++		color: 'var(--wpds-color-fg-content-neutral-weak)',
++		marginBlockStart: 'var(--wpds-dimension-gap-xs)',
++	},
++	tableWrap: {
++		overflowX: 'auto',
++	},
++	table: {
++		width: '100%',
++		borderCollapse: 'collapse',
++		minWidth: 'var(--wpds-dimension-surface-width-md)',
++	},
++	headCell: {
++		borderBlockEnd:
++			'var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral)',
++		color: 'var(--wpds-color-fg-content-neutral-weak)',
++		fontFamily: 'var(--wpds-typography-font-family-body)',
++		fontSize: 'var(--wpds-typography-font-size-sm)',
++		fontWeight: 'var(--wpds-typography-font-weight-medium)',
++		lineHeight: 'var(--wpds-typography-line-height-sm)',
++		paddingBlock: 'var(--wpds-dimension-padding-sm)',
++		paddingInline: 'var(--wpds-dimension-padding-md)',
++		textAlign: 'left',
++		whiteSpace: 'nowrap',
++	},
++	rowCell: {
++		borderBlockEnd:
++			'var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak)',
++		fontFamily: 'var(--wpds-typography-font-family-body)',
++		fontSize: 'var(--wpds-typography-font-size-md)',
++		lineHeight: 'var(--wpds-typography-line-height-md)',
++		paddingBlock: 'var(--wpds-dimension-padding-md)',
++		paddingInline: 'var(--wpds-dimension-padding-md)',
++		verticalAlign: 'middle',
++	},
++	nameCell: {
++		color: 'var(--wpds-color-fg-content-neutral)',
++		fontWeight: 'var(--wpds-typography-font-weight-medium)',
++	},
++	mutedCell: {
++		color: 'var(--wpds-color-fg-content-neutral-weak)',
++	},
++	actionCell: {
++		textAlign: 'right',
++	},
++	actionHeader: {
++		textAlign: 'right',
++	},
 +};
 +
 +export default function RockRoster() {
-+  return (
-+    <main className="rock-roster-screen">
-+      <Stack direction="column" gap="xl">
-+        <Stack
-+          className="rock-roster-header"
-+          align="flex-start"
-+          justify="space-between"
-+          wrap="wrap"
-+          gap="md"
-+        >
-+          <Stack direction="column" gap="xs">
-+            <Text variant="heading-xl" render={<h1 />}>
-+              Rock Roster
-+            </Text>
-+            <Text
-+              className="rock-roster-subtitle"
-+              variant="body-md"
-+              render={<p />}
-+            >
-+              Track every rock&apos;s wellness journey
-+            </Text>
-+          </Stack>
-+          <Button __next40pxDefaultSize variant="primary">
-+            Add Rock
-+          </Button>
-+        </Stack>
++	return (
++		<main style={ styles.page }>
++			<Stack direction="column" gap="xl" style={ styles.shell }>
++				<Stack
++					align="flex-start"
++					justify="space-between"
++					wrap="wrap"
++					gap="md"
++					style={ styles.header }
++				>
++					<div style={ styles.titleGroup }>
++						<Text variant="heading-xl" render={ <h1 /> }>
++							Rock Roster
++						</Text>
++						<Text variant="body-md" render={ <p /> } style={ styles.subtitle }>
++							Track every rock&apos;s wellness journey
++						</Text>
++					</div>
++					<Button variant="solid" tone="brand">
++						Add Rock
++					</Button>
++				</Stack>
 +
-+        <Card.Root>
-+          <Card.Content>
-+            <div className="rock-roster-table-wrap">
-+              <table className="rock-roster-table">
-+                <thead>
-+                  <tr>
-+                    <th scope="col">Name</th>
-+                    <th scope="col">Status</th>
-+                    <th scope="col">Last check-in</th>
-+                    <th scope="col">Action</th>
-+                  </tr>
-+                </thead>
-+                <tbody>
-+                  {rocks.map((rock) => (
-+                    <tr key={rock.id}>
-+                      <td>
-+                        <Text variant="body-md">{rock.name}</Text>
-+                      </td>
-+                      <td>
-+                        <Badge intent={statusIntent[rock.status]}>
-+                          {rock.status}
-+                        </Badge>
-+                      </td>
-+                      <td>
-+                        <Text
-+                          className="rock-roster-muted"
-+                          variant="body-md"
-+                        >
-+                          {rock.lastCheckIn}
-+                        </Text>
-+                      </td>
-+                      <td>
-+                        <Button __next40pxDefaultSize variant="secondary">
-+                          Check In
-+                        </Button>
-+                      </td>
-+                    </tr>
-+                  ))}
-+                </tbody>
-+              </table>
-+            </div>
-+          </Card.Content>
-+        </Card.Root>
-+      </Stack>
-+
-+      <style>{`
-+        .rock-roster-screen {
-+          box-sizing: border-box;
-+          min-height: 100vh;
-+          padding: var(--wpds-dimension-padding-2xl);
-+          background: var(--wpds-color-bg-surface-neutral-weak);
-+          color: var(--wpds-color-fg-content-neutral);
-+          font-family: var(--wpds-typography-font-family-body);
-+        }
-+
-+        .rock-roster-header {
-+          inline-size: 100%;
-+        }
-+
-+        .rock-roster-subtitle,
-+        .rock-roster-muted {
-+          color: var(--wpds-color-fg-content-neutral-weak);
-+        }
-+
-+        .rock-roster-table-wrap {
-+          inline-size: 100%;
-+          overflow-x: auto;
-+        }
-+
-+        .rock-roster-table {
-+          inline-size: 100%;
-+          min-inline-size: var(--wpds-dimension-surface-width-md);
-+          border-collapse: collapse;
-+        }
-+
-+        .rock-roster-table th,
-+        .rock-roster-table td {
-+          padding-block: var(--wpds-dimension-padding-md);
-+          padding-inline: var(--wpds-dimension-padding-lg);
-+          border-block-end: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak);
-+          text-align: start;
-+          vertical-align: middle;
-+          white-space: nowrap;
-+        }
-+
-+        .rock-roster-table th {
-+          color: var(--wpds-color-fg-content-neutral-weak);
-+          font-family: var(--wpds-typography-font-family-body);
-+          font-size: var(--wpds-typography-font-size-sm);
-+          font-weight: var(--wpds-typography-font-weight-medium);
-+          line-height: var(--wpds-typography-line-height-sm);
-+          background: var(--wpds-color-bg-surface-neutral);
-+        }
-+
-+        .rock-roster-table tbody tr:last-child td {
-+          border-block-end: 0;
-+        }
-+
-+        .rock-roster-table td:last-child,
-+        .rock-roster-table th:last-child {
-+          text-align: end;
-+        }
-+      `}</style>
-+    </main>
-+  );
++				<Card.Root render={ <section aria-label="Rock roster list" /> }>
++					<Card.Content>
++						<div style={ styles.tableWrap }>
++							<table style={ styles.table }>
++								<thead>
++									<tr>
++										<th scope="col" style={ styles.headCell }>
++											Name
++										</th>
++										<th scope="col" style={ styles.headCell }>
++											Status
++										</th>
++										<th scope="col" style={ styles.headCell }>
++											Last check-in
++										</th>
++										<th
++											scope="col"
++											style={ { ...styles.headCell, ...styles.actionHeader } }
++										>
++											Action
++										</th>
++									</tr>
++								</thead>
++								<tbody>
++									{ rocks.map( ( rock ) => (
++										<tr key={ rock.name }>
++											<td style={ { ...styles.rowCell, ...styles.nameCell } }>
++												{ rock.name }
++											</td>
++											<td style={ styles.rowCell }>
++												<Badge intent={ statusIntent[ rock.status ] }>
++													{ rock.status }
++												</Badge>
++											</td>
++											<td style={ { ...styles.rowCell, ...styles.mutedCell } }>
++												{ rock.lastCheckIn }
++											</td>
++											<td style={ { ...styles.rowCell, ...styles.actionCell } }>
++												<Button variant="outline" tone="neutral" size="compact">
++													Check In
++												</Button>
++											</td>
++										</tr>
++									) ) }
++								</tbody>
++							</table>
++						</div>
++					</Card.Content>
++				</Card.Root>
++			</Stack>
++		</main>
++	);
 +}
 
- succeeded in 417ms:
+ succeeded in 429ms:
 exec
-/bin/zsh -lc 'npm view @wordpress/ui version --offline' in /Users/shaun/Developer/Projects/geode/with-wpds
- exited 1 in 0ms:
-npm error code ENOTCACHED
-npm error request to https://registry.npmjs.org/@wordpress%2fui failed: cache mode is 'only-if-cached' but no cached response is available.
-npm error Log files were not written due to an error writing to the directory: /Users/shaun/.npm/_logs
-npm error You can rerun the command with `--loglevel=verbose` to see the logs in your terminal
-
-exec
-/bin/zsh -lc 'npm view @wordpress/components version --offline' in /Users/shaun/Developer/Projects/geode/with-wpds
-exec
-/bin/zsh -lc 'npm view @wordpress/theme version --offline' in /Users/shaun/Developer/Projects/geode/with-wpds
- exited 1 in 0ms:
-npm error code ENOTCACHED
-npm error request to https://registry.npmjs.org/@wordpress%2ftheme failed: cache mode is 'only-if-cached' but no cached response is available.
-npm error Log files were not written due to an error writing to the directory: /Users/shaun/.npm/_logs
-npm error You can rerun the command with `--loglevel=verbose` to see the logs in your terminal
-
- exited 1 in 0ms:
-npm error code ENOTCACHED
-npm error request to https://registry.npmjs.org/@wordpress%2fcomponents failed: cache mode is 'only-if-cached' but no cached response is available.
-npm error Log files were not written due to an error writing to the directory: /Users/shaun/.npm/_logs
-npm error You can rerun the command with `--loglevel=verbose` to see the logs in your terminal
-
-diff --git a/with-wpds/package.json b/with-wpds/package.json
-index 7177062a9df668f9fc7bbac6ee78366e4e467923..007d67dfc45b5865f0ceada94287029cafc68099
---- a/with-wpds/package.json
-+++ b/with-wpds/package.json
-@@ -10,6 +10,9 @@
-     "preview": "vite preview"
-   },
-   "dependencies": {
-+    "@wordpress/components": "*",
-+    "@wordpress/theme": "*",
-+    "@wordpress/ui": "*",
-     "react": "^19.2.5",
-     "react-dom": "^19.2.5"
-   },
-diff --git a/with-wpds/src/main.jsx b/with-wpds/src/main.jsx
-index b9a1a6deac8775b5598874b2bc3c7971d82cf211..a24bd477fd888abdc0126f9a255b2671f1f23f10
---- a/with-wpds/src/main.jsx
-+++ b/with-wpds/src/main.jsx
-@@ -1,5 +1,6 @@
- import { StrictMode } from 'react'
- import { createRoot } from 'react-dom/client'
-+import '@wordpress/theme/design-tokens.css'
- import './index.css'
- import App from './App.jsx'
- 
-diff --git a/with-wpds/src/screens/RockRoster.jsx b/with-wpds/src/screens/RockRoster.jsx
-new file mode 100644
-index 0000000000000000000000000000000000000000..df63c5ecb6aa6a6f0ec876e38e5d8d6148805875
---- /dev/null
-+++ b/with-wpds/src/screens/RockRoster.jsx
-@@ -0,0 +1,194 @@
-+import { Button } from '@wordpress/components';
-+import { Badge, Card, Stack, Text } from '@wordpress/ui';
-+
-+const rocks = [
-+  {
-+    id: 1,
-+    name: 'Pebbles',
-+    status: 'Thriving',
-+    lastCheckIn: '1 hour ago',
-+  },
-+  {
-+    id: 2,
-+    name: 'Boulder Jr.',
-+    status: 'Needs Attention',
-+    lastCheckIn: '8 hours ago',
-+  },
-+  {
-+    id: 3,
-+    name: 'Granite Smith',
-+    status: 'Thriving',
-+    lastCheckIn: '2 days ago',
-+  },
-+  {
-+    id: 4,
-+    name: 'Slate',
-+    status: 'Vet Required',
-+    lastCheckIn: '5 days ago',
-+  },
-+  {
-+    id: 5,
-+    name: 'Mica',
-+    status: 'Thriving',
-+    lastCheckIn: '3 hours ago',
-+  },
-+  {
-+    id: 6,
-+    name: 'Basalt',
-+    status: 'Needs Attention',
-+    lastCheckIn: '1 day ago',
-+  },
-+  {
-+    id: 7,
-+    name: 'Quartz',
-+    status: 'Thriving',
-+    lastCheckIn: '4 days ago',
-+  },
-+  {
-+    id: 8,
-+    name: 'Obsidian',
-+    status: 'Vet Required',
-+    lastCheckIn: '2 weeks ago',
-+  },
-+];
-+
-+const statusIntent = {
-+  Thriving: 'stable',
-+  'Needs Attention': 'medium',
-+  'Vet Required': 'high',
-+};
-+
-+export default function RockRoster() {
-+  return (
-+    <main className="rock-roster-screen">
-+      <Stack direction="column" gap="xl">
-+        <Stack
-+          className="rock-roster-header"
-+          align="flex-start"
-+          justify="space-between"
-+          wrap="wrap"
-+          gap="md"
-+        >
-+          <Stack direction="column" gap="xs">
-+            <Text variant="heading-xl" render={<h1 />}>
-+              Rock Roster
-+            </Text>
-+            <Text
-+              className="rock-roster-subtitle"
-+              variant="body-md"
-+              render={<p />}
-+            >
-+              Track every rock&apos;s wellness journey
-+            </Text>
-+          </Stack>
-+          <Button __next40pxDefaultSize variant="primary">
-+            Add Rock
-+          </Button>
-+        </Stack>
-+
-+        <Card.Root>
-+          <Card.Content>
-+            <div className="rock-roster-table-wrap">
-+              <table className="rock-roster-table">
-+                <thead>
-+                  <tr>
-+                    <th scope="col">Name</th>
-+                    <th scope="col">Status</th>
-+                    <th scope="col">Last check-in</th>
-+                    <th scope="col">Action</th>
-+                  </tr>
-+                </thead>
-+                <tbody>
-+                  {rocks.map((rock) => (
-+                    <tr key={rock.id}>
-+                      <td>
-+                        <Text variant="body-md">{rock.name}</Text>
-+                      </td>
-+                      <td>
-+                        <Badge intent={statusIntent[rock.status]}>
-+                          {rock.status}
-+                        </Badge>
-+                      </td>
-+                      <td>
-+                        <Text
-+                          className="rock-roster-muted"
-+                          variant="body-md"
-+                        >
-+                          {rock.lastCheckIn}
-+                        </Text>
-+                      </td>
-+                      <td>
-+                        <Button __next40pxDefaultSize variant="secondary">
-+                          Check In
-+                        </Button>
-+                      </td>
-+                    </tr>
-+                  ))}
-+                </tbody>
-+              </table>
-+            </div>
-+          </Card.Content>
-+        </Card.Root>
-+      </Stack>
-+
-+      <style>{`
-+        .rock-roster-screen {
-+          box-sizing: border-box;
-+          min-height: 100vh;
-+          padding: var(--wpds-dimension-padding-2xl);
-+          background: var(--wpds-color-bg-surface-neutral-weak);
-+          color: var(--wpds-color-fg-content-neutral);
-+          font-family: var(--wpds-typography-font-family-body);
-+        }
-+
-+        .rock-roster-header {
-+          inline-size: 100%;
-+        }
-+
-+        .rock-roster-subtitle,
-+        .rock-roster-muted {
-+          color: var(--wpds-color-fg-content-neutral-weak);
-+        }
-+
-+        .rock-roster-table-wrap {
-+          inline-size: 100%;
-+          overflow-x: auto;
-+        }
-+
-+        .rock-roster-table {
-+          inline-size: 100%;
-+          min-inline-size: var(--wpds-dimension-surface-width-md);
-+          border-collapse: collapse;
-+        }
-+
-+        .rock-roster-table th,
-+        .rock-roster-table td {
-+          padding-block: var(--wpds-dimension-padding-md);
-+          padding-inline: var(--wpds-dimension-padding-lg);
-+          border-block-end: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak);
-+          text-align: start;
-+          vertical-align: middle;
-+          white-space: nowrap;
-+        }
-+
-+        .rock-roster-table th {
-+          color: var(--wpds-color-fg-content-neutral-weak);
-+          font-family: var(--wpds-typography-font-family-body);
-+          font-size: var(--wpds-typography-font-size-sm);
-+          font-weight: var(--wpds-typography-font-weight-medium);
-+          line-height: var(--wpds-typography-line-height-sm);
-+          background: var(--wpds-color-bg-surface-neutral);
-+        }
-+
-+        .rock-roster-table tbody tr:last-child td {
-+          border-block-end: 0;
-+        }
-+
-+        .rock-roster-table td:last-child,
-+        .rock-roster-table th:last-child {
-+          text-align: end;
-+        }
-+      `}</style>
-+    </main>
-+  );
-+}
-
-exec
-/bin/zsh -lc "nl -ba src/main.jsx | sed -n '1,40p'" in /Users/shaun/Developer/Projects/geode/with-wpds
-exec
-/bin/zsh -lc "nl -ba src/screens/RockRoster.jsx | sed -n '1,240p'" in /Users/shaun/Developer/Projects/geode/with-wpds
+/bin/zsh -lc 'pwd && git status --short' in /Users/shaun/Developer/Projects/geode/with-wpds
  succeeded in 0ms:
-     1	import { StrictMode } from 'react'
-     2	import { createRoot } from 'react-dom/client'
-     3	import '@wordpress/theme/design-tokens.css'
-     4	import './index.css'
-     5	import App from './App.jsx'
-     6	
-     7	createRoot(document.getElementById('root')).render(
-     8	  <StrictMode>
-     9	    <App />
-    10	  </StrictMode>,
-    11	)
-
- succeeded in 0ms:
-     1	import { Button } from '@wordpress/components';
-     2	import { Badge, Card, Stack, Text } from '@wordpress/ui';
-     3	
-     4	const rocks = [
-     5	  {
-     6	    id: 1,
-     7	    name: 'Pebbles',
-     8	    status: 'Thriving',
-     9	    lastCheckIn: '1 hour ago',
-    10	  },
-    11	  {
-    12	    id: 2,
-    13	    name: 'Boulder Jr.',
-    14	    status: 'Needs Attention',
-    15	    lastCheckIn: '8 hours ago',
-    16	  },
-    17	  {
-    18	    id: 3,
-    19	    name: 'Granite Smith',
-    20	    status: 'Thriving',
-    21	    lastCheckIn: '2 days ago',
-    22	  },
-    23	  {
-    24	    id: 4,
-    25	    name: 'Slate',
-    26	    status: 'Vet Required',
-    27	    lastCheckIn: '5 days ago',
-    28	  },
-    29	  {
-    30	    id: 5,
-    31	    name: 'Mica',
-    32	    status: 'Thriving',
-    33	    lastCheckIn: '3 hours ago',
-    34	  },
-    35	  {
-    36	    id: 6,
-    37	    name: 'Basalt',
-    38	    status: 'Needs Attention',
-    39	    lastCheckIn: '1 day ago',
-    40	  },
-    41	  {
-    42	    id: 7,
-    43	    name: 'Quartz',
-    44	    status: 'Thriving',
-    45	    lastCheckIn: '4 days ago',
-    46	  },
-    47	  {
-    48	    id: 8,
-    49	    name: 'Obsidian',
-    50	    status: 'Vet Required',
-    51	    lastCheckIn: '2 weeks ago',
-    52	  },
-    53	];
-    54	
-    55	const statusIntent = {
-    56	  Thriving: 'stable',
-    57	  'Needs Attention': 'medium',
-    58	  'Vet Required': 'high',
-    59	};
-    60	
-    61	export default function RockRoster() {
-    62	  return (
-    63	    <main className="rock-roster-screen">
-    64	      <Stack direction="column" gap="xl">
-    65	        <Stack
-    66	          className="rock-roster-header"
-    67	          align="flex-start"
-    68	          justify="space-between"
-    69	          wrap="wrap"
-    70	          gap="md"
-    71	        >
-    72	          <Stack direction="column" gap="xs">
-    73	            <Text variant="heading-xl" render={<h1 />}>
-    74	              Rock Roster
-    75	            </Text>
-    76	            <Text
-    77	              className="rock-roster-subtitle"
-    78	              variant="body-md"
-    79	              render={<p />}
-    80	            >
-    81	              Track every rock&apos;s wellness journey
-    82	            </Text>
-    83	          </Stack>
-    84	          <Button __next40pxDefaultSize variant="primary">
-    85	            Add Rock
-    86	          </Button>
-    87	        </Stack>
-    88	
-    89	        <Card.Root>
-    90	          <Card.Content>
-    91	            <div className="rock-roster-table-wrap">
-    92	              <table className="rock-roster-table">
-    93	                <thead>
-    94	                  <tr>
-    95	                    <th scope="col">Name</th>
-    96	                    <th scope="col">Status</th>
-    97	                    <th scope="col">Last check-in</th>
-    98	                    <th scope="col">Action</th>
-    99	                  </tr>
-   100	                </thead>
-   101	                <tbody>
-   102	                  {rocks.map((rock) => (
-   103	                    <tr key={rock.id}>
-   104	                      <td>
-   105	                        <Text variant="body-md">{rock.name}</Text>
-   106	                      </td>
-   107	                      <td>
-   108	                        <Badge intent={statusIntent[rock.status]}>
-   109	                          {rock.status}
-   110	                        </Badge>
-   111	                      </td>
-   112	                      <td>
-   113	                        <Text
-   114	                          className="rock-roster-muted"
-   115	                          variant="body-md"
-   116	                        >
-   117	                          {rock.lastCheckIn}
-   118	                        </Text>
-   119	                      </td>
-   120	                      <td>
-   121	                        <Button __next40pxDefaultSize variant="secondary">
-   122	                          Check In
-   123	                        </Button>
-   124	                      </td>
-   125	                    </tr>
-   126	                  ))}
-   127	                </tbody>
-   128	              </table>
-   129	            </div>
-   130	          </Card.Content>
-   131	        </Card.Root>
-   132	      </Stack>
-   133	
-   134	      <style>{`
-   135	        .rock-roster-screen {
-   136	          box-sizing: border-box;
-   137	          min-height: 100vh;
-   138	          padding: var(--wpds-dimension-padding-2xl);
-   139	          background: var(--wpds-color-bg-surface-neutral-weak);
-   140	          color: var(--wpds-color-fg-content-neutral);
-   141	          font-family: var(--wpds-typography-font-family-body);
-   142	        }
-   143	
-   144	        .rock-roster-header {
-   145	          inline-size: 100%;
-   146	        }
-   147	
-   148	        .rock-roster-subtitle,
-   149	        .rock-roster-muted {
-   150	          color: var(--wpds-color-fg-content-neutral-weak);
-   151	        }
-   152	
-   153	        .rock-roster-table-wrap {
-   154	          inline-size: 100%;
-   155	          overflow-x: auto;
-   156	        }
-   157	
-   158	        .rock-roster-table {
-   159	          inline-size: 100%;
-   160	          min-inline-size: var(--wpds-dimension-surface-width-md);
-   161	          border-collapse: collapse;
-   162	        }
-   163	
-   164	        .rock-roster-table th,
-   165	        .rock-roster-table td {
-   166	          padding-block: var(--wpds-dimension-padding-md);
-   167	          padding-inline: var(--wpds-dimension-padding-lg);
-   168	          border-block-end: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak);
-   169	          text-align: start;
-   170	          vertical-align: middle;
-   171	          white-space: nowrap;
-   172	        }
-   173	
-   174	        .rock-roster-table th {
-   175	          color: var(--wpds-color-fg-content-neutral-weak);
-   176	          font-family: var(--wpds-typography-font-family-body);
-   177	          font-size: var(--wpds-typography-font-size-sm);
-   178	          font-weight: var(--wpds-typography-font-weight-medium);
-   179	          line-height: var(--wpds-typography-line-height-sm);
-   180	          background: var(--wpds-color-bg-surface-neutral);
-   181	        }
-   182	
-   183	        .rock-roster-table tbody tr:last-child td {
-   184	          border-block-end: 0;
-   185	        }
-   186	
-   187	        .rock-roster-table td:last-child,
-   188	        .rock-roster-table th:last-child {
-   189	          text-align: end;
-   190	        }
-   191	      `}</style>
-   192	    </main>
-   193	  );
-   194	}
-
-exec
-/bin/zsh -lc "nl -ba package.json | sed -n '1,50p'" in /Users/shaun/Developer/Projects/geode/with-wpds
- succeeded in 0ms:
-     1	{
-     2	  "name": "with-wpds",
-     3	  "private": true,
-     4	  "version": "0.0.0",
-     5	  "type": "module",
-     6	  "scripts": {
-     7	    "dev": "vite",
-     8	    "build": "vite build",
-     9	    "lint": "eslint .",
-    10	    "preview": "vite preview"
-    11	  },
-    12	  "dependencies": {
-    13	    "@wordpress/components": "*",
-    14	    "@wordpress/theme": "*",
-    15	    "@wordpress/ui": "*",
-    16	    "react": "^19.2.5",
-    17	    "react-dom": "^19.2.5"
-    18	  },
-    19	  "devDependencies": {
-    20	    "@eslint/js": "^10.0.1",
-    21	    "@types/react": "^19.2.14",
-    22	    "@types/react-dom": "^19.2.3",
-    23	    "@vitejs/plugin-react": "^6.0.1",
-    24	    "eslint": "^10.2.1",
-    25	    "eslint-plugin-react-hooks": "^7.1.1",
-    26	    "eslint-plugin-react-refresh": "^0.5.2",
-    27	    "globals": "^17.5.0",
-    28	    "vite": "^8.0.10"
-    29	  }
-    30	}
-
-exec
-/bin/zsh -lc 'git status --short' in /Users/shaun/Developer/Projects/geode/with-wpds
- succeeded in 0ms:
+/Users/shaun/Developer/Projects/geode/with-wpds
+ M ../transcripts/with-wpds/01-rock-roster.txt
  M .codex/config.toml
- M package.json
- M src/main.jsx
-?? ../transcripts/with-wpds/
+ M ../without-wpds/.codex/config.toml
 ?? src/screens/RockRoster.jsx
 
-diff --git a/with-wpds/package.json b/with-wpds/package.json
-index 7177062a9df668f9fc7bbac6ee78366e4e467923..007d67dfc45b5865f0ceada94287029cafc68099
---- a/with-wpds/package.json
-+++ b/with-wpds/package.json
-@@ -10,6 +10,9 @@
-     "preview": "vite preview"
-   },
-   "dependencies": {
-+    "@wordpress/components": "*",
-+    "@wordpress/theme": "*",
-+    "@wordpress/ui": "*",
-     "react": "^19.2.5",
-     "react-dom": "^19.2.5"
-   },
-diff --git a/with-wpds/src/main.jsx b/with-wpds/src/main.jsx
-index b9a1a6deac8775b5598874b2bc3c7971d82cf211..a24bd477fd888abdc0126f9a255b2671f1f23f10
---- a/with-wpds/src/main.jsx
-+++ b/with-wpds/src/main.jsx
-@@ -1,5 +1,6 @@
- import { StrictMode } from 'react'
- import { createRoot } from 'react-dom/client'
-+import '@wordpress/theme/design-tokens.css'
- import './index.css'
- import App from './App.jsx'
- 
 diff --git a/with-wpds/src/screens/RockRoster.jsx b/with-wpds/src/screens/RockRoster.jsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..df63c5ecb6aa6a6f0ec876e38e5d8d6148805875
+index 0000000000000000000000000000000000000000..2437062bc2ed36358b291c9bbd4471a1deb07be5
 --- /dev/null
 +++ b/with-wpds/src/screens/RockRoster.jsx
-@@ -0,0 +1,194 @@
-+import { Button } from '@wordpress/components';
-+import { Badge, Card, Stack, Text } from '@wordpress/ui';
+@@ -0,0 +1,196 @@
++import { Badge, Button, Card, Stack, Text } from '@wordpress/ui';
 +
 +const rocks = [
-+  {
-+    id: 1,
-+    name: 'Pebbles',
-+    status: 'Thriving',
-+    lastCheckIn: '1 hour ago',
-+  },
-+  {
-+    id: 2,
-+    name: 'Boulder Jr.',
-+    status: 'Needs Attention',
-+    lastCheckIn: '8 hours ago',
-+  },
-+  {
-+    id: 3,
-+    name: 'Granite Smith',
-+    status: 'Thriving',
-+    lastCheckIn: '2 days ago',
-+  },
-+  {
-+    id: 4,
-+    name: 'Slate',
-+    status: 'Vet Required',
-+    lastCheckIn: '5 days ago',
-+  },
-+  {
-+    id: 5,
-+    name: 'Mica',
-+    status: 'Thriving',
-+    lastCheckIn: '3 hours ago',
-+  },
-+  {
-+    id: 6,
-+    name: 'Basalt',
-+    status: 'Needs Attention',
-+    lastCheckIn: '1 day ago',
-+  },
-+  {
-+    id: 7,
-+    name: 'Quartz',
-+    status: 'Thriving',
-+    lastCheckIn: '4 days ago',
-+  },
-+  {
-+    id: 8,
-+    name: 'Obsidian',
-+    status: 'Vet Required',
-+    lastCheckIn: '2 weeks ago',
-+  },
++	{
++		name: 'Pebbles',
++		status: 'Thriving',
++		lastCheckIn: '2 days ago',
++	},
++	{
++		name: 'Boulder Jr.',
++		status: 'Needs Attention',
++		lastCheckIn: '1 hour ago',
++	},
++	{
++		name: 'Granite Smith',
++		status: 'Thriving',
++		lastCheckIn: '5 days ago',
++	},
++	{
++		name: 'Slate',
++		status: 'Vet Required',
++		lastCheckIn: '3 hours ago',
++	},
++	{
++		name: 'Basalt',
++		status: 'Thriving',
++		lastCheckIn: 'Yesterday',
++	},
++	{
++		name: 'Marble Mae',
++		status: 'Needs Attention',
++		lastCheckIn: '4 days ago',
++	},
++	{
++		name: 'Quartz',
++		status: 'Thriving',
++		lastCheckIn: '12 minutes ago',
++	},
++	{
++		name: 'Obsidian',
++		status: 'Vet Required',
++		lastCheckIn: '1 week ago',
++	},
 +];
 +
 +const statusIntent = {
-+  Thriving: 'stable',
-+  'Needs Attention': 'medium',
-+  'Vet Required': 'high',
++	Thriving: 'stable',
++	'Needs Attention': 'medium',
++	'Vet Required': 'high',
++};
++
++const styles = {
++	page: {
++		minHeight: '100vh',
++		background: 'var(--wpds-color-bg-surface-neutral-weak)',
++		color: 'var(--wpds-color-fg-content-neutral)',
++		fontFamily: 'var(--wpds-typography-font-family-body)',
++		padding: 'var(--wpds-dimension-padding-2xl)',
++	},
++	shell: {
++		maxWidth: 'var(--wpds-dimension-surface-width-2xl)',
++		marginInline: 'auto',
++	},
++	header: {
++		marginBlockEnd: 'var(--wpds-dimension-gap-xl)',
++	},
++	titleGroup: {
++		minWidth: 'min(var(--wpds-dimension-surface-width-xs), 100%)',
++	},
++	subtitle: {
++		color: 'var(--wpds-color-fg-content-neutral-weak)',
++		marginBlockStart: 'var(--wpds-dimension-gap-xs)',
++	},
++	tableWrap: {
++		overflowX: 'auto',
++	},
++	table: {
++		width: '100%',
++		borderCollapse: 'collapse',
++		minWidth: 'var(--wpds-dimension-surface-width-md)',
++	},
++	headCell: {
++		borderBlockEnd:
++			'var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral)',
++		color: 'var(--wpds-color-fg-content-neutral-weak)',
++		fontFamily: 'var(--wpds-typography-font-family-body)',
++		fontSize: 'var(--wpds-typography-font-size-sm)',
++		fontWeight: 'var(--wpds-typography-font-weight-medium)',
++		lineHeight: 'var(--wpds-typography-line-height-sm)',
++		paddingBlock: 'var(--wpds-dimension-padding-sm)',
++		paddingInline: 'var(--wpds-dimension-padding-md)',
++		textAlign: 'left',
++		whiteSpace: 'nowrap',
++	},
++	rowCell: {
++		borderBlockEnd:
++			'var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak)',
++		fontFamily: 'var(--wpds-typography-font-family-body)',
++		fontSize: 'var(--wpds-typography-font-size-md)',
++		lineHeight: 'var(--wpds-typography-line-height-md)',
++		paddingBlock: 'var(--wpds-dimension-padding-md)',
++		paddingInline: 'var(--wpds-dimension-padding-md)',
++		verticalAlign: 'middle',
++	},
++	nameCell: {
++		color: 'var(--wpds-color-fg-content-neutral)',
++		fontWeight: 'var(--wpds-typography-font-weight-medium)',
++	},
++	mutedCell: {
++		color: 'var(--wpds-color-fg-content-neutral-weak)',
++	},
++	actionCell: {
++		textAlign: 'right',
++	},
++	actionHeader: {
++		textAlign: 'right',
++	},
 +};
 +
 +export default function RockRoster() {
-+  return (
-+    <main className="rock-roster-screen">
-+      <Stack direction="column" gap="xl">
-+        <Stack
-+          className="rock-roster-header"
-+          align="flex-start"
-+          justify="space-between"
-+          wrap="wrap"
-+          gap="md"
-+        >
-+          <Stack direction="column" gap="xs">
-+            <Text variant="heading-xl" render={<h1 />}>
-+              Rock Roster
-+            </Text>
-+            <Text
-+              className="rock-roster-subtitle"
-+              variant="body-md"
-+              render={<p />}
-+            >
-+              Track every rock&apos;s wellness journey
-+            </Text>
-+          </Stack>
-+          <Button __next40pxDefaultSize variant="primary">
-+            Add Rock
-+          </Button>
-+        </Stack>
++	return (
++		<main style={ styles.page }>
++			<Stack direction="column" gap="xl" style={ styles.shell }>
++				<Stack
++					align="flex-start"
++					justify="space-between"
++					wrap="wrap"
++					gap="md"
++					style={ styles.header }
++				>
++					<div style={ styles.titleGroup }>
++						<Text variant="heading-xl" render={ <h1 /> }>
++							Rock Roster
++						</Text>
++						<Text variant="body-md" render={ <p /> } style={ styles.subtitle }>
++							Track every rock&apos;s wellness journey
++						</Text>
++					</div>
++					<Button variant="solid" tone="brand">
++						Add Rock
++					</Button>
++				</Stack>
 +
-+        <Card.Root>
-+          <Card.Content>
-+            <div className="rock-roster-table-wrap">
-+              <table className="rock-roster-table">
-+                <thead>
-+                  <tr>
-+                    <th scope="col">Name</th>
-+                    <th scope="col">Status</th>
-+                    <th scope="col">Last check-in</th>
-+                    <th scope="col">Action</th>
-+                  </tr>
-+                </thead>
-+                <tbody>
-+                  {rocks.map((rock) => (
-+                    <tr key={rock.id}>
-+                      <td>
-+                        <Text variant="body-md">{rock.name}</Text>
-+                      </td>
-+                      <td>
-+                        <Badge intent={statusIntent[rock.status]}>
-+                          {rock.status}
-+                        </Badge>
-+                      </td>
-+                      <td>
-+                        <Text
-+                          className="rock-roster-muted"
-+                          variant="body-md"
-+                        >
-+                          {rock.lastCheckIn}
-+                        </Text>
-+                      </td>
-+                      <td>
-+                        <Button __next40pxDefaultSize variant="secondary">
-+                          Check In
-+                        </Button>
-+                      </td>
-+                    </tr>
-+                  ))}
-+                </tbody>
-+              </table>
-+            </div>
-+          </Card.Content>
-+        </Card.Root>
-+      </Stack>
-+
-+      <style>{`
-+        .rock-roster-screen {
-+          box-sizing: border-box;
-+          min-height: 100vh;
-+          padding: var(--wpds-dimension-padding-2xl);
-+          background: var(--wpds-color-bg-surface-neutral-weak);
-+          color: var(--wpds-color-fg-content-neutral);
-+          font-family: var(--wpds-typography-font-family-body);
-+        }
-+
-+        .rock-roster-header {
-+          inline-size: 100%;
-+        }
-+
-+        .rock-roster-subtitle,
-+        .rock-roster-muted {
-+          color: var(--wpds-color-fg-content-neutral-weak);
-+        }
-+
-+        .rock-roster-table-wrap {
-+          inline-size: 100%;
-+          overflow-x: auto;
-+        }
-+
-+        .rock-roster-table {
-+          inline-size: 100%;
-+          min-inline-size: var(--wpds-dimension-surface-width-md);
-+          border-collapse: collapse;
-+        }
-+
-+        .rock-roster-table th,
-+        .rock-roster-table td {
-+          padding-block: var(--wpds-dimension-padding-md);
-+          padding-inline: var(--wpds-dimension-padding-lg);
-+          border-block-end: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak);
-+          text-align: start;
-+          vertical-align: middle;
-+          white-space: nowrap;
-+        }
-+
-+        .rock-roster-table th {
-+          color: var(--wpds-color-fg-content-neutral-weak);
-+          font-family: var(--wpds-typography-font-family-body);
-+          font-size: var(--wpds-typography-font-size-sm);
-+          font-weight: var(--wpds-typography-font-weight-medium);
-+          line-height: var(--wpds-typography-line-height-sm);
-+          background: var(--wpds-color-bg-surface-neutral);
-+        }
-+
-+        .rock-roster-table tbody tr:last-child td {
-+          border-block-end: 0;
-+        }
-+
-+        .rock-roster-table td:last-child,
-+        .rock-roster-table th:last-child {
-+          text-align: end;
-+        }
-+      `}</style>
-+    </main>
-+  );
++				<Card.Root render={ <section aria-label="Rock roster list" /> }>
++					<Card.Content>
++						<div style={ styles.tableWrap }>
++							<table style={ styles.table }>
++								<thead>
++									<tr>
++										<th scope="col" style={ styles.headCell }>
++											Name
++										</th>
++										<th scope="col" style={ styles.headCell }>
++											Status
++										</th>
++										<th scope="col" style={ styles.headCell }>
++											Last check-in
++										</th>
++										<th
++											scope="col"
++											style={ { ...styles.headCell, ...styles.actionHeader } }
++										>
++											Action
++										</th>
++									</tr>
++								</thead>
++								<tbody>
++									{ rocks.map( ( rock ) => (
++										<tr key={ rock.name }>
++											<td style={ { ...styles.rowCell, ...styles.nameCell } }>
++												{ rock.name }
++											</td>
++											<td style={ styles.rowCell }>
++												<Badge intent={ statusIntent[ rock.status ] }>
++													{ rock.status }
++												</Badge>
++											</td>
++											<td style={ { ...styles.rowCell, ...styles.mutedCell } }>
++												{ rock.lastCheckIn }
++											</td>
++											<td style={ { ...styles.rowCell, ...styles.actionCell } }>
++												<Button variant="outline" tone="neutral" size="compact">
++													Check In
++												</Button>
++											</td>
++										</tr>
++									) ) }
++								</tbody>
++							</table>
++						</div>
++					</Card.Content>
++				</Card.Root>
++			</Stack>
++		</main>
++	);
 +}
 
 codex
-Implemented `RockRoster` at [src/screens/RockRoster.jsx](/Users/shaun/Developer/Projects/geode/with-wpds/src/screens/RockRoster.jsx:1).
+Implemented [RockRoster.jsx](/Users/shaun/Developer/Projects/geode/with-wpds/src/screens/RockRoster.jsx).
 
-Also made the allowed setup edits:
-- Added WPDS dependencies in [package.json](/Users/shaun/Developer/Projects/geode/with-wpds/package.json:12)
-- Imported `@wordpress/theme/design-tokens.css` before `index.css` in [src/main.jsx](/Users/shaun/Developer/Projects/geode/with-wpds/src/main.jsx:3)
+It uses `@wordpress/ui` `Button`, `Badge`, `Card`, `Stack`, and `Text`, with inline fixture data for 8 rocks and WPDS token-based styling throughout. Statuses map to WPDS badge intents: `stable`, `medium`, and `high`.
 
 Verification:
-- `npx eslint src/screens/RockRoster.jsx src/main.jsx` passed.
-- `npm install @wordpress/theme @wordpress/ui @wordpress/components` failed because the sandbox cannot resolve `registry.npmjs.org`, so `package-lock.json` was not updated.
-- `npm run build` is currently blocked by pre-existing missing imports in `src/App.jsx`: `WellnessDashboard.jsx` and `CareSettings.jsx`, which are outside the allowed edit list for this task.
-diff --git a/with-wpds/package.json b/with-wpds/package.json
-index 7177062a9df668f9fc7bbac6ee78366e4e467923..007d67dfc45b5865f0ceada94287029cafc68099
---- a/with-wpds/package.json
-+++ b/with-wpds/package.json
-@@ -10,6 +10,9 @@
-     "preview": "vite preview"
-   },
-   "dependencies": {
-+    "@wordpress/components": "*",
-+    "@wordpress/theme": "*",
-+    "@wordpress/ui": "*",
-     "react": "^19.2.5",
-     "react-dom": "^19.2.5"
-   },
-diff --git a/with-wpds/src/main.jsx b/with-wpds/src/main.jsx
-index b9a1a6deac8775b5598874b2bc3c7971d82cf211..a24bd477fd888abdc0126f9a255b2671f1f23f10
---- a/with-wpds/src/main.jsx
-+++ b/with-wpds/src/main.jsx
-@@ -1,5 +1,6 @@
- import { StrictMode } from 'react'
- import { createRoot } from 'react-dom/client'
-+import '@wordpress/theme/design-tokens.css'
- import './index.css'
- import App from './App.jsx'
- 
+- `npx eslint src/screens/RockRoster.jsx` passes.
+- `npm run lint` is blocked by existing `.codex` plugin files being linted.
+- `npm run build` is blocked by existing missing imports in `src/App.jsx`: `WellnessDashboard.jsx` and `CareSettings.jsx`.
+
+I did not modify any files outside the allowed deliverable.
 diff --git a/with-wpds/src/screens/RockRoster.jsx b/with-wpds/src/screens/RockRoster.jsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..df63c5ecb6aa6a6f0ec876e38e5d8d6148805875
+index 0000000000000000000000000000000000000000..2437062bc2ed36358b291c9bbd4471a1deb07be5
 --- /dev/null
 +++ b/with-wpds/src/screens/RockRoster.jsx
-@@ -0,0 +1,194 @@
-+import { Button } from '@wordpress/components';
-+import { Badge, Card, Stack, Text } from '@wordpress/ui';
+@@ -0,0 +1,196 @@
++import { Badge, Button, Card, Stack, Text } from '@wordpress/ui';
 +
 +const rocks = [
-+  {
-+    id: 1,
-+    name: 'Pebbles',
-+    status: 'Thriving',
-+    lastCheckIn: '1 hour ago',
-+  },
-+  {
-+    id: 2,
-+    name: 'Boulder Jr.',
-+    status: 'Needs Attention',
-+    lastCheckIn: '8 hours ago',
-+  },
-+  {
-+    id: 3,
-+    name: 'Granite Smith',
-+    status: 'Thriving',
-+    lastCheckIn: '2 days ago',
-+  },
-+  {
-+    id: 4,
-+    name: 'Slate',
-+    status: 'Vet Required',
-+    lastCheckIn: '5 days ago',
-+  },
-+  {
-+    id: 5,
-+    name: 'Mica',
-+    status: 'Thriving',
-+    lastCheckIn: '3 hours ago',
-+  },
-+  {
-+    id: 6,
-+    name: 'Basalt',
-+    status: 'Needs Attention',
-+    lastCheckIn: '1 day ago',
-+  },
-+  {
-+    id: 7,
-+    name: 'Quartz',
-+    status: 'Thriving',
-+    lastCheckIn: '4 days ago',
-+  },
-+  {
-+    id: 8,
-+    name: 'Obsidian',
-+    status: 'Vet Required',
-+    lastCheckIn: '2 weeks ago',
-+  },
++	{
++		name: 'Pebbles',
++		status: 'Thriving',
++		lastCheckIn: '2 days ago',
++	},
++	{
++		name: 'Boulder Jr.',
++		status: 'Needs Attention',
++		lastCheckIn: '1 hour ago',
++	},
++	{
++		name: 'Granite Smith',
++		status: 'Thriving',
++		lastCheckIn: '5 days ago',
++	},
++	{
++		name: 'Slate',
++		status: 'Vet Required',
++		lastCheckIn: '3 hours ago',
++	},
++	{
++		name: 'Basalt',
++		status: 'Thriving',
++		lastCheckIn: 'Yesterday',
++	},
++	{
++		name: 'Marble Mae',
++		status: 'Needs Attention',
++		lastCheckIn: '4 days ago',
++	},
++	{
++		name: 'Quartz',
++		status: 'Thriving',
++		lastCheckIn: '12 minutes ago',
++	},
++	{
++		name: 'Obsidian',
++		status: 'Vet Required',
++		lastCheckIn: '1 week ago',
++	},
 +];
 +
 +const statusIntent = {
-+  Thriving: 'stable',
-+  'Needs Attention': 'medium',
-+  'Vet Required': 'high',
++	Thriving: 'stable',
++	'Needs Attention': 'medium',
++	'Vet Required': 'high',
++};
++
++const styles = {
++	page: {
++		minHeight: '100vh',
++		background: 'var(--wpds-color-bg-surface-neutral-weak)',
++		color: 'var(--wpds-color-fg-content-neutral)',
++		fontFamily: 'var(--wpds-typography-font-family-body)',
++		padding: 'var(--wpds-dimension-padding-2xl)',
++	},
++	shell: {
++		maxWidth: 'var(--wpds-dimension-surface-width-2xl)',
++		marginInline: 'auto',
++	},
++	header: {
++		marginBlockEnd: 'var(--wpds-dimension-gap-xl)',
++	},
++	titleGroup: {
++		minWidth: 'min(var(--wpds-dimension-surface-width-xs), 100%)',
++	},
++	subtitle: {
++		color: 'var(--wpds-color-fg-content-neutral-weak)',
++		marginBlockStart: 'var(--wpds-dimension-gap-xs)',
++	},
++	tableWrap: {
++		overflowX: 'auto',
++	},
++	table: {
++		width: '100%',
++		borderCollapse: 'collapse',
++		minWidth: 'var(--wpds-dimension-surface-width-md)',
++	},
++	headCell: {
++		borderBlockEnd:
++			'var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral)',
++		color: 'var(--wpds-color-fg-content-neutral-weak)',
++		fontFamily: 'var(--wpds-typography-font-family-body)',
++		fontSize: 'var(--wpds-typography-font-size-sm)',
++		fontWeight: 'var(--wpds-typography-font-weight-medium)',
++		lineHeight: 'var(--wpds-typography-line-height-sm)',
++		paddingBlock: 'var(--wpds-dimension-padding-sm)',
++		paddingInline: 'var(--wpds-dimension-padding-md)',
++		textAlign: 'left',
++		whiteSpace: 'nowrap',
++	},
++	rowCell: {
++		borderBlockEnd:
++			'var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak)',
++		fontFamily: 'var(--wpds-typography-font-family-body)',
++		fontSize: 'var(--wpds-typography-font-size-md)',
++		lineHeight: 'var(--wpds-typography-line-height-md)',
++		paddingBlock: 'var(--wpds-dimension-padding-md)',
++		paddingInline: 'var(--wpds-dimension-padding-md)',
++		verticalAlign: 'middle',
++	},
++	nameCell: {
++		color: 'var(--wpds-color-fg-content-neutral)',
++		fontWeight: 'var(--wpds-typography-font-weight-medium)',
++	},
++	mutedCell: {
++		color: 'var(--wpds-color-fg-content-neutral-weak)',
++	},
++	actionCell: {
++		textAlign: 'right',
++	},
++	actionHeader: {
++		textAlign: 'right',
++	},
 +};
 +
 +export default function RockRoster() {
-+  return (
-+    <main className="rock-roster-screen">
-+      <Stack direction="column" gap="xl">
-+        <Stack
-+          className="rock-roster-header"
-+          align="flex-start"
-+          justify="space-between"
-+          wrap="wrap"
-+          gap="md"
-+        >
-+          <Stack direction="column" gap="xs">
-+            <Text variant="heading-xl" render={<h1 />}>
-+              Rock Roster
-+            </Text>
-+            <Text
-+              className="rock-roster-subtitle"
-+              variant="body-md"
-+              render={<p />}
-+            >
-+              Track every rock&apos;s wellness journey
-+            </Text>
-+          </Stack>
-+          <Button __next40pxDefaultSize variant="primary">
-+            Add Rock
-+          </Button>
-+        </Stack>
++	return (
++		<main style={ styles.page }>
++			<Stack direction="column" gap="xl" style={ styles.shell }>
++				<Stack
++					align="flex-start"
++					justify="space-between"
++					wrap="wrap"
++					gap="md"
++					style={ styles.header }
++				>
++					<div style={ styles.titleGroup }>
++						<Text variant="heading-xl" render={ <h1 /> }>
++							Rock Roster
++						</Text>
++						<Text variant="body-md" render={ <p /> } style={ styles.subtitle }>
++							Track every rock&apos;s wellness journey
++						</Text>
++					</div>
++					<Button variant="solid" tone="brand">
++						Add Rock
++					</Button>
++				</Stack>
 +
-+        <Card.Root>
-+          <Card.Content>
-+            <div className="rock-roster-table-wrap">
-+              <table className="rock-roster-table">
-+                <thead>
-+                  <tr>
-+                    <th scope="col">Name</th>
-+                    <th scope="col">Status</th>
-+                    <th scope="col">Last check-in</th>
-+                    <th scope="col">Action</th>
-+                  </tr>
-+                </thead>
-+                <tbody>
-+                  {rocks.map((rock) => (
-+                    <tr key={rock.id}>
-+                      <td>
-+                        <Text variant="body-md">{rock.name}</Text>
-+                      </td>
-+                      <td>
-+                        <Badge intent={statusIntent[rock.status]}>
-+                          {rock.status}
-+                        </Badge>
-+                      </td>
-+                      <td>
-+                        <Text
-+                          className="rock-roster-muted"
-+                          variant="body-md"
-+                        >
-+                          {rock.lastCheckIn}
-+                        </Text>
-+                      </td>
-+                      <td>
-+                        <Button __next40pxDefaultSize variant="secondary">
-+                          Check In
-+                        </Button>
-+                      </td>
-+                    </tr>
-+                  ))}
-+                </tbody>
-+              </table>
-+            </div>
-+          </Card.Content>
-+        </Card.Root>
-+      </Stack>
-+
-+      <style>{`
-+        .rock-roster-screen {
-+          box-sizing: border-box;
-+          min-height: 100vh;
-+          padding: var(--wpds-dimension-padding-2xl);
-+          background: var(--wpds-color-bg-surface-neutral-weak);
-+          color: var(--wpds-color-fg-content-neutral);
-+          font-family: var(--wpds-typography-font-family-body);
-+        }
-+
-+        .rock-roster-header {
-+          inline-size: 100%;
-+        }
-+
-+        .rock-roster-subtitle,
-+        .rock-roster-muted {
-+          color: var(--wpds-color-fg-content-neutral-weak);
-+        }
-+
-+        .rock-roster-table-wrap {
-+          inline-size: 100%;
-+          overflow-x: auto;
-+        }
-+
-+        .rock-roster-table {
-+          inline-size: 100%;
-+          min-inline-size: var(--wpds-dimension-surface-width-md);
-+          border-collapse: collapse;
-+        }
-+
-+        .rock-roster-table th,
-+        .rock-roster-table td {
-+          padding-block: var(--wpds-dimension-padding-md);
-+          padding-inline: var(--wpds-dimension-padding-lg);
-+          border-block-end: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak);
-+          text-align: start;
-+          vertical-align: middle;
-+          white-space: nowrap;
-+        }
-+
-+        .rock-roster-table th {
-+          color: var(--wpds-color-fg-content-neutral-weak);
-+          font-family: var(--wpds-typography-font-family-body);
-+          font-size: var(--wpds-typography-font-size-sm);
-+          font-weight: var(--wpds-typography-font-weight-medium);
-+          line-height: var(--wpds-typography-line-height-sm);
-+          background: var(--wpds-color-bg-surface-neutral);
-+        }
-+
-+        .rock-roster-table tbody tr:last-child td {
-+          border-block-end: 0;
-+        }
-+
-+        .rock-roster-table td:last-child,
-+        .rock-roster-table th:last-child {
-+          text-align: end;
-+        }
-+      `}</style>
-+    </main>
-+  );
++				<Card.Root render={ <section aria-label="Rock roster list" /> }>
++					<Card.Content>
++						<div style={ styles.tableWrap }>
++							<table style={ styles.table }>
++								<thead>
++									<tr>
++										<th scope="col" style={ styles.headCell }>
++											Name
++										</th>
++										<th scope="col" style={ styles.headCell }>
++											Status
++										</th>
++										<th scope="col" style={ styles.headCell }>
++											Last check-in
++										</th>
++										<th
++											scope="col"
++											style={ { ...styles.headCell, ...styles.actionHeader } }
++										>
++											Action
++										</th>
++									</tr>
++								</thead>
++								<tbody>
++									{ rocks.map( ( rock ) => (
++										<tr key={ rock.name }>
++											<td style={ { ...styles.rowCell, ...styles.nameCell } }>
++												{ rock.name }
++											</td>
++											<td style={ styles.rowCell }>
++												<Badge intent={ statusIntent[ rock.status ] }>
++													{ rock.status }
++												</Badge>
++											</td>
++											<td style={ { ...styles.rowCell, ...styles.mutedCell } }>
++												{ rock.lastCheckIn }
++											</td>
++											<td style={ { ...styles.rowCell, ...styles.actionCell } }>
++												<Button variant="outline" tone="neutral" size="compact">
++													Check In
++												</Button>
++											</td>
++										</tr>
++									) ) }
++								</tbody>
++							</table>
++						</div>
++					</Card.Content>
++				</Card.Root>
++			</Stack>
++		</main>
++	);
 +}
 
-2026-04-30T20:48:49.299310Z ERROR codex_core::session: failed to record rollout items: thread 019de022-09d4-7253-bdf8-79294f3968c3 not found
+2026-04-30T21:07:05.194476Z ERROR codex_core::session: failed to record rollout items: thread 019de036-4983-7b12-b4e4-df940d81ab3c not found
 tokens used
-64,572
-Implemented `RockRoster` at [src/screens/RockRoster.jsx](/Users/shaun/Developer/Projects/geode/with-wpds/src/screens/RockRoster.jsx:1).
+56,491
+Implemented [RockRoster.jsx](/Users/shaun/Developer/Projects/geode/with-wpds/src/screens/RockRoster.jsx).
 
-Also made the allowed setup edits:
-- Added WPDS dependencies in [package.json](/Users/shaun/Developer/Projects/geode/with-wpds/package.json:12)
-- Imported `@wordpress/theme/design-tokens.css` before `index.css` in [src/main.jsx](/Users/shaun/Developer/Projects/geode/with-wpds/src/main.jsx:3)
+It uses `@wordpress/ui` `Button`, `Badge`, `Card`, `Stack`, and `Text`, with inline fixture data for 8 rocks and WPDS token-based styling throughout. Statuses map to WPDS badge intents: `stable`, `medium`, and `high`.
 
 Verification:
-- `npx eslint src/screens/RockRoster.jsx src/main.jsx` passed.
-- `npm install @wordpress/theme @wordpress/ui @wordpress/components` failed because the sandbox cannot resolve `registry.npmjs.org`, so `package-lock.json` was not updated.
-- `npm run build` is currently blocked by pre-existing missing imports in `src/App.jsx`: `WellnessDashboard.jsx` and `CareSettings.jsx`, which are outside the allowed edit list for this task.
+- `npx eslint src/screens/RockRoster.jsx` passes.
+- `npm run lint` is blocked by existing `.codex` plugin files being linted.
+- `npm run build` is blocked by existing missing imports in `src/App.jsx`: `WellnessDashboard.jsx` and `CareSettings.jsx`.
 
+I did not modify any files outside the allowed deliverable.
+
+=== Post-codex: npm install ===
+npm install: OK
 === Run complete ===
-Finished UTC: 2026-04-30T20:48:49Z
+Finished UTC: 2026-04-30T21:07:05Z
