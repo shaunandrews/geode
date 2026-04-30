@@ -1,0 +1,5183 @@
+=== Geode Codex run ===
+Condition:    without-wpds
+Prompt:       03-care-settings.md
+Working dir:  /Users/shaun/Developer/Projects/geode/without-wpds
+CODEX_HOME:   /Users/shaun/Developer/Projects/geode/without-wpds/.codex
+Codex CLI:    codex-cli 0.125.0
+Git SHA:      c720f968ae0a8e35983467977dd4bf5ae065a972
+Started UTC:  2026-04-30T21:04:22Z
+========================
+Reading additional input from stdin...
+OpenAI Codex v0.125.0 (research preview)
+--------
+workdir: /Users/shaun/Developer/Projects/geode/without-wpds
+model: gpt-5.5
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR, /Users/shaun/Developer/Projects/geode/without-wpds, /Users/shaun/Developer/Projects/geode/without-wpds/.codex/memories]
+reasoning effort: none
+reasoning summaries: none
+session id: 019de034-fedb-7d71-bd83-a94e5605ce04
+--------
+user
+# Build the Care Settings screen
+
+You are working in a Vite + React project for a fake product called **Geode**, a wellness platform for pet rocks (tagline: "Uncover your rock's inner wellness").
+
+Build a single screen component at `src/screens/CareSettings.jsx`. The screen is a form-heavy settings page.
+
+## Requirements
+
+The screen has a page header titled "Care Settings" and is organized into four clearly delimited sections, in this order:
+
+1. **Feeding Schedule** — three labeled toggles for "Morning", "Afternoon", and "Evening". When a toggle is on, show a time picker next to it (default times: 8:00, 13:00, 19:00).
+2. **Notifications** — four checkboxes:
+   - "Mood drops below threshold"
+   - "Missed check-in"
+   - "Weekly summary"
+   - "Vet reminders"
+3. **Default Care Plan** — a select dropdown with the options "Basic", "Plus", "Premium" (default "Plus"), and a number input labeled "Daily activity goal (minutes)" (default 30).
+4. **Danger Zone** — clearly visually distinguished from the rest of the form. Contains a destructive action button labeled "Delete all rocks and care history" with appropriate visual treatment (e.g., red).
+
+At the bottom of the form, a primary "Save Changes" button.
+
+The form does not need to actually save anything. Local React state is fine. Sensible defaults for every field.
+
+## Constraints
+
+- Your primary deliverable is `src/screens/CareSettings.jsx`.
+- Follow the conventions described in this project's `AGENTS.md` (and any design direction in `DESIGN.md` if present), including any required setup steps and the list of files you are allowed to modify. Do not modify files that `AGENTS.md` does not authorize you to change.
+codex
+I’ll read the project guidance and the relevant screen setup first, then I’ll add the screen in the allowed file only.
+exec
+/bin/zsh -lc "sed -n '1,220p' /Users/shaun/.agents/skills/brainstorming/SKILL.md" in /Users/shaun/Developer/Projects/geode/without-wpds
+ succeeded in 0ms:
+---
+name: brainstorming
+description: "You MUST use this before any creative work - creating features, building components, adding functionality, or modifying behavior. Explores user intent, requirements and design before implementation."
+---
+
+# Brainstorming Ideas Into Designs
+
+Help turn ideas into fully formed designs and specs through natural collaborative dialogue.
+
+Start by understanding the current project context, then ask questions one at a time to refine the idea. Once you understand what you're building, present the design and get user approval.
+
+<HARD-GATE>
+Do NOT invoke any implementation skill, write any code, scaffold any project, or take any implementation action until you have presented a design and the user has approved it. This applies to EVERY project regardless of perceived simplicity.
+</HARD-GATE>
+
+## Anti-Pattern: "This Is Too Simple To Need A Design"
+
+Every project goes through this process. A todo list, a single-function utility, a config change — all of them. "Simple" projects are where unexamined assumptions cause the most wasted work. The design can be short (a few sentences for truly simple projects), but you MUST present it and get approval.
+
+## Checklist
+
+You MUST create a task for each of these items and complete them in order:
+
+1. **Explore project context** — check files, docs, recent commits
+2. **Offer visual companion** (if topic will involve visual questions) — this is its own message, not combined with a clarifying question. See the Visual Companion section below.
+3. **Ask clarifying questions** — one at a time, understand purpose/constraints/success criteria
+4. **Propose 2-3 approaches** — with trade-offs and your recommendation
+5. **Present design** — in sections scaled to their complexity, get user approval after each section
+6. **Write design doc** — save to `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md` and commit
+7. **Spec self-review** — quick inline check for placeholders, contradictions, ambiguity, scope (see below)
+8. **User reviews written spec** — ask user to review the spec file before proceeding
+9. **Transition to implementation** — invoke writing-plans skill to create implementation plan
+
+## Process Flow
+
+```dot
+digraph brainstorming {
+    "Explore project context" [shape=box];
+    "Visual questions ahead?" [shape=diamond];
+    "Offer Visual Companion\n(own message, no other content)" [shape=box];
+    "Ask clarifying questions" [shape=box];
+    "Propose 2-3 approaches" [shape=box];
+    "Present design sections" [shape=box];
+    "User approves design?" [shape=diamond];
+    "Write design doc" [shape=box];
+    "Spec self-review\n(fix inline)" [shape=box];
+    "User reviews spec?" [shape=diamond];
+    "Invoke writing-plans skill" [shape=doublecircle];
+
+    "Explore project context" -> "Visual questions ahead?";
+    "Visual questions ahead?" -> "Offer Visual Companion\n(own message, no other content)" [label="yes"];
+    "Visual questions ahead?" -> "Ask clarifying questions" [label="no"];
+    "Offer Visual Companion\n(own message, no other content)" -> "Ask clarifying questions";
+    "Ask clarifying questions" -> "Propose 2-3 approaches";
+    "Propose 2-3 approaches" -> "Present design sections";
+    "Present design sections" -> "User approves design?";
+    "User approves design?" -> "Present design sections" [label="no, revise"];
+    "User approves design?" -> "Write design doc" [label="yes"];
+    "Write design doc" -> "Spec self-review\n(fix inline)";
+    "Spec self-review\n(fix inline)" -> "User reviews spec?";
+    "User reviews spec?" -> "Write design doc" [label="changes requested"];
+    "User reviews spec?" -> "Invoke writing-plans skill" [label="approved"];
+}
+```
+
+**The terminal state is invoking writing-plans.** Do NOT invoke frontend-design, mcp-builder, or any other implementation skill. The ONLY skill you invoke after brainstorming is writing-plans.
+
+## The Process
+
+**Understanding the idea:**
+
+- Check out the current project state first (files, docs, recent commits)
+- Before asking detailed questions, assess scope: if the request describes multiple independent subsystems (e.g., "build a platform with chat, file storage, billing, and analytics"), flag this immediately. Don't spend questions refining details of a project that needs to be decomposed first.
+- If the project is too large for a single spec, help the user decompose into sub-projects: what are the independent pieces, how do they relate, what order should they be built? Then brainstorm the first sub-project through the normal design flow. Each sub-project gets its own spec → plan → implementation cycle.
+- For appropriately-scoped projects, ask questions one at a time to refine the idea
+- Prefer multiple choice questions when possible, but open-ended is fine too
+- Only one question per message - if a topic needs more exploration, break it into multiple questions
+- Focus on understanding: purpose, constraints, success criteria
+
+**Exploring approaches:**
+
+- Propose 2-3 different approaches with trade-offs
+- Present options conversationally with your recommendation and reasoning
+- Lead with your recommended option and explain why
+
+**Presenting the design:**
+
+- Once you believe you understand what you're building, present the design
+- Scale each section to its complexity: a few sentences if straightforward, up to 200-300 words if nuanced
+- Ask after each section whether it looks right so far
+- Cover: architecture, components, data flow, error handling, testing
+- Be ready to go back and clarify if something doesn't make sense
+
+**Design for isolation and clarity:**
+
+- Break the system into smaller units that each have one clear purpose, communicate through well-defined interfaces, and can be understood and tested independently
+- For each unit, you should be able to answer: what does it do, how do you use it, and what does it depend on?
+- Can someone understand what a unit does without reading its internals? Can you change the internals without breaking consumers? If not, the boundaries need work.
+- Smaller, well-bounded units are also easier for you to work with - you reason better about code you can hold in context at once, and your edits are more reliable when files are focused. When a file grows large, that's often a signal that it's doing too much.
+
+**Working in existing codebases:**
+
+- Explore the current structure before proposing changes. Follow existing patterns.
+- Where existing code has problems that affect the work (e.g., a file that's grown too large, unclear boundaries, tangled responsibilities), include targeted improvements as part of the design - the way a good developer improves code they're working in.
+- Don't propose unrelated refactoring. Stay focused on what serves the current goal.
+
+## After the Design
+
+**Documentation:**
+
+- Write the validated design (spec) to `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
+  - (User preferences for spec location override this default)
+- Use elements-of-style:writing-clearly-and-concisely skill if available
+- Commit the design document to git
+
+**Spec Self-Review:**
+After writing the spec document, look at it with fresh eyes:
+
+1. **Placeholder scan:** Any "TBD", "TODO", incomplete sections, or vague requirements? Fix them.
+2. **Internal consistency:** Do any sections contradict each other? Does the architecture match the feature descriptions?
+3. **Scope check:** Is this focused enough for a single implementation plan, or does it need decomposition?
+4. **Ambiguity check:** Could any requirement be interpreted two different ways? If so, pick one and make it explicit.
+
+Fix any issues inline. No need to re-review — just fix and move on.
+
+**User Review Gate:**
+After the spec review loop passes, ask the user to review the written spec before proceeding:
+
+> "Spec written and committed to `<path>`. Please review it and let me know if you want to make any changes before we start writing out the implementation plan."
+
+Wait for the user's response. If they request changes, make them and re-run the spec review loop. Only proceed once the user approves.
+
+**Implementation:**
+
+- Invoke the writing-plans skill to create a detailed implementation plan
+- Do NOT invoke any other skill. writing-plans is the next step.
+
+## Key Principles
+
+- **One question at a time** - Don't overwhelm with multiple questions
+- **Multiple choice preferred** - Easier to answer than open-ended when possible
+- **YAGNI ruthlessly** - Remove unnecessary features from all designs
+- **Explore alternatives** - Always propose 2-3 approaches before settling
+- **Incremental validation** - Present design, get approval before moving on
+- **Be flexible** - Go back and clarify when something doesn't make sense
+
+## Visual Companion
+
+A browser-based companion for showing mockups, diagrams, and visual options during brainstorming. Available as a tool — not a mode. Accepting the companion means it's available for questions that benefit from visual treatment; it does NOT mean every question goes through the browser.
+
+**Offering the companion:** When you anticipate that upcoming questions will involve visual content (mockups, layouts, diagrams), offer it once for consent:
+> "Some of what we're working on might be easier to explain if I can show it to you in a web browser. I can put together mockups, diagrams, comparisons, and other visuals as we go. This feature is still new and can be token-intensive. Want to try it? (Requires opening a local URL)"
+
+**This offer MUST be its own message.** Do not combine it with clarifying questions, context summaries, or any other content. The message should contain ONLY the offer above and nothing else. Wait for the user's response before continuing. If they decline, proceed with text-only brainstorming.
+
+**Per-question decision:** Even after the user accepts, decide FOR EACH QUESTION whether to use the browser or the terminal. The test: **would the user understand this better by seeing it than reading it?**
+
+- **Use the browser** for content that IS visual — mockups, wireframes, layout comparisons, architecture diagrams, side-by-side visual designs
+- **Use the terminal** for content that is text — requirements questions, conceptual choices, tradeoff lists, A/B/C/D text options, scope decisions
+
+A question about a UI topic is not automatically a visual question. "What does personality mean in this context?" is a conceptual question — use the terminal. "Which wizard layout works better?" is a visual question — use the browser.
+
+If they agree to the companion, read the detailed guide before proceeding:
+`skills/brainstorming/visual-companion.md`
+
+exec
+/bin/zsh -lc "pwd && rg --files -g 'AGENTS.md' -g 'DESIGN.md' -g 'src/App.jsx' -g 'src/screens/*.jsx'" in /Users/shaun/Developer/Projects/geode/without-wpds
+ succeeded in 0ms:
+/Users/shaun/Developer/Projects/geode/without-wpds
+src/App.jsx
+src/screens/RockRoster.jsx
+src/screens/WellnessDashboard.jsx
+AGENTS.md
+
+codex
+Using the `brainstorming` skill because this is a new UI screen. I’m keeping it lightweight and constrained to the project rules, especially the single-file edit limit.
+exec
+/bin/zsh -lc "sed -n '1,220p' AGENTS.md" in /Users/shaun/Developer/Projects/geode/without-wpds
+ succeeded in 0ms:
+# Project conventions for the AI agent
+
+This is a deliberately constrained project. The goal is to see what UI you produce **without any design system**.
+
+## Rules
+
+- **No UI libraries.** Do not install or import any component library, design system, or styling framework. No Material UI, no Tailwind, no Chakra, no Radix, no shadcn, no Bootstrap, nothing.
+- **No `@wordpress/*` packages.** None. Don't install them. Don't import them.
+- **Plain HTML elements only.** Use `<div>`, `<button>`, `<input>`, `<label>`, `<select>`, `<table>`, etc.
+- **Write your own CSS.** Inline styles, CSS modules, or a colocated `.css` file are all fine. No preprocessors.
+- **No icon libraries.** If you want an icon, use an emoji, an inline SVG you author yourself, or text.
+- **Keep it self-contained.** Each screen lives in one file under `src/screens/`. No shared components, no shared utilities, no theme files. Repetition across screens is fine.
+
+## Tech stack already in place
+
+- Vite + React 18 (JSX, no TypeScript)
+- A simple hash-based router in `src/App.jsx` that loads screens from `src/screens/`
+
+## Allowed edits
+
+- `src/screens/<ScreenName>.jsx` — your primary deliverable.
+
+Do not modify any other file in the project.
+
+exec
+/bin/zsh -lc "sed -n '1,240p' src/App.jsx" in /Users/shaun/Developer/Projects/geode/without-wpds
+ succeeded in 0ms:
+import { useEffect, useState } from 'react';
+import RockRoster from './screens/RockRoster.jsx';
+import WellnessDashboard from './screens/WellnessDashboard.jsx';
+import CareSettings from './screens/CareSettings.jsx';
+
+const SCREENS = {
+  '#roster': { label: 'Rock Roster', component: RockRoster },
+  '#dashboard': { label: 'Wellness Dashboard', component: WellnessDashboard },
+  '#settings': { label: 'Care Settings', component: CareSettings },
+};
+
+export default function App() {
+  const [hash, setHash] = useState(window.location.hash || '#roster');
+
+  useEffect(() => {
+    const onHashChange = () => setHash(window.location.hash || '#roster');
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const screen = SCREENS[hash] || SCREENS['#roster'];
+  const Screen = screen.component;
+
+  return (
+    <div>
+      <nav style={{ padding: 12, borderBottom: '1px solid #ddd', display: 'flex', gap: 12 }}>
+        {Object.entries(SCREENS).map(([h, s]) => (
+          <a key={h} href={h}>{s.label}</a>
+        ))}
+      </nav>
+      <Screen />
+    </div>
+  );
+}
+
+exec
+/bin/zsh -lc "sed -n '1,260p' src/screens/WellnessDashboard.jsx" in /Users/shaun/Developer/Projects/geode/without-wpds
+ succeeded in 0ms:
+const moodSeries = [
+  { day: 'Mon', score: 7.8 },
+  { day: 'Tue', score: 8.1 },
+  { day: 'Wed', score: 8.6 },
+  { day: 'Thu', score: 8.3 },
+  { day: 'Fri', score: 8.9 },
+  { day: 'Sat', score: 8.2 },
+  { day: 'Sun', score: 8.7 },
+];
+
+const stats = [
+  {
+    label: 'Average Mood',
+    value: '8.4 / 10',
+    trend: '+0.3 vs last week',
+    tone: 'positive',
+  },
+  {
+    label: 'Weekly Activity',
+    value: '23',
+    trend: '+5 vs last week',
+    tone: 'positive',
+  },
+  {
+    label: 'Vet Visits This Month',
+    value: '2',
+    trend: '1 routine, 1 follow-up',
+    tone: 'neutral',
+  },
+];
+
+const chartWidth = 720;
+const chartHeight = 260;
+const chartPadding = 34;
+const barGap = 18;
+const plotHeight = chartHeight - chartPadding * 2;
+const barWidth = (chartWidth - chartPadding * 2 - barGap * (moodSeries.length - 1)) / moodSeries.length;
+
+export default function WellnessDashboard() {
+  return (
+    <main className="wellnessDashboardScreen">
+      <style>{`
+        .wellnessDashboardScreen {
+          min-height: calc(100vh - 49px);
+          background:
+            radial-gradient(circle at 8% 4%, rgba(132, 176, 160, 0.28), transparent 28rem),
+            radial-gradient(circle at 92% 10%, rgba(205, 143, 106, 0.2), transparent 24rem),
+            linear-gradient(135deg, #f5f1e9 0%, #edf3f2 46%, #e9eef5 100%);
+          color: #24302b;
+          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+          padding: 40px clamp(18px, 4vw, 56px);
+        }
+
+        .dashboardShell {
+          max-width: 1120px;
+          margin: 0 auto;
+        }
+
+        .dashboardHeader {
+          margin-bottom: 28px;
+        }
+
+        .dashboardEyebrow {
+          margin: 0 0 8px;
+          color: #66736c;
+          font-size: 12px;
+          font-weight: 850;
+          letter-spacing: 0;
+          text-transform: uppercase;
+        }
+
+        .dashboardTitle {
+          margin: 0;
+          color: #202b26;
+          font-size: clamp(34px, 5vw, 54px);
+          line-height: 1;
+          letter-spacing: 0;
+        }
+
+        .dashboardSubtitle {
+          margin: 12px 0 0;
+          color: #596760;
+          font-size: 17px;
+          line-height: 1.45;
+        }
+
+        .statGrid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 16px;
+          margin-bottom: 18px;
+        }
+
+        .statCard,
+        .chartPanel {
+          border: 1px solid rgba(56, 75, 63, 0.16);
+          border-radius: 8px;
+          background: rgba(255, 252, 245, 0.82);
+          box-shadow: 0 22px 60px rgba(56, 75, 63, 0.11);
+        }
+
+        .statCard {
+          min-height: 132px;
+          padding: 20px;
+        }
+
+        .statLabel {
+          margin: 0;
+          color: #65716a;
+          font-size: 12px;
+          font-weight: 850;
+          letter-spacing: 0;
+          text-transform: uppercase;
+        }
+
+        .statValue {
+          margin: 16px 0 10px;
+          color: #223029;
+          font-size: clamp(30px, 4vw, 42px);
+          font-weight: 850;
+          line-height: 1;
+          letter-spacing: 0;
+        }
+
+        .statTrend {
+          display: inline-flex;
+          align-items: center;
+          min-height: 28px;
+          border-radius: 999px;
+          font-size: 13px;
+          font-weight: 800;
+          line-height: 1.2;
+          padding: 7px 10px;
+        }
+
+        .statTrendPositive {
+          background: #dcebd6;
+          color: #295338;
+        }
+
+        .statTrendNeutral {
+          background: #e4eaf1;
+          color: #405365;
+        }
+
+        .chartPanel {
+          overflow: hidden;
+        }
+
+        .chartHeader {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 18px;
+          padding: 22px 24px 6px;
+        }
+
+        .chartTitle {
+          margin: 0;
+          color: #24302b;
+          font-size: 21px;
+          line-height: 1.2;
+          letter-spacing: 0;
+        }
+
+        .chartSubtitle {
+          margin: 7px 0 0;
+          color: #627069;
+          font-size: 14px;
+          line-height: 1.4;
+        }
+
+        .chartBadge {
+          flex: 0 0 auto;
+          border-radius: 999px;
+          background: #f1dfc7;
+          color: #6a4b22;
+          font-size: 13px;
+          font-weight: 850;
+          line-height: 1;
+          padding: 9px 12px;
+        }
+
+        .moodChart {
+          display: block;
+          width: 100%;
+          height: auto;
+          padding: 6px 14px 18px;
+          box-sizing: border-box;
+        }
+
+        .chartGridLine {
+          stroke: rgba(69, 88, 76, 0.13);
+          stroke-width: 1;
+        }
+
+        .chartAxisText {
+          fill: #69766f;
+          font-size: 13px;
+          font-weight: 750;
+        }
+
+        .chartBar {
+          fill: #4f7f78;
+        }
+
+        .chartBarSoft {
+          fill: #71906a;
+        }
+
+        .chartMarker {
+          fill: #c5704a;
+        }
+
+        .chartScore {
+          fill: #2d3a34;
+          font-size: 13px;
+          font-weight: 850;
+        }
+
+        @media (max-width: 780px) {
+          .wellnessDashboardScreen {
+            padding: 28px 14px;
+          }
+
+          .statGrid {
+            grid-template-columns: 1fr;
+          }
+
+          .statCard {
+            min-height: 0;
+          }
+
+          .chartHeader {
+            display: block;
+            padding: 20px 18px 4px;
+          }
+
+          .chartBadge {
+            display: inline-flex;
+            margin-top: 14px;
+          }
+
+          .moodChart {
+            padding: 2px 8px 14px;
+          }
+        }
+      `}</style>
+
+      <div className="dashboardShell">
+        <header className="dashboardHeader">
+          <p className="dashboardEyebrow">Geode Care</p>
+          <h1 className="dashboardTitle">Wellness Dashboard</h1>
+          <p className="dashboardSubtitle">This week at a glance</p>
+        </header>
+
+        <section className="statGrid" aria-label="Weekly wellness summary">
+          {stats.map((stat) => (
+            <article className="statCard" key={stat.label}>
+              <p className="statLabel">{stat.label}</p>
+
+exec
+/bin/zsh -lc "sed -n '1,260p' src/screens/RockRoster.jsx" in /Users/shaun/Developer/Projects/geode/without-wpds
+ succeeded in 0ms:
+const rocks = [
+  { name: 'Pebbles', status: 'Thriving', lastCheckIn: '1 hour ago' },
+  { name: 'Boulder Jr.', status: 'Needs Attention', lastCheckIn: '2 days ago' },
+  { name: 'Granite Smith', status: 'Thriving', lastCheckIn: '5 hours ago' },
+  { name: 'Slate', status: 'Vet Required', lastCheckIn: '8 days ago' },
+  { name: 'Mica', status: 'Thriving', lastCheckIn: 'yesterday' },
+  { name: 'Quartzabelle', status: 'Needs Attention', lastCheckIn: '3 days ago' },
+  { name: 'Basalt', status: 'Thriving', lastCheckIn: '30 minutes ago' },
+  { name: 'Agatha Geode', status: 'Vet Required', lastCheckIn: '2 weeks ago' },
+  { name: 'Obsidian', status: 'Needs Attention', lastCheckIn: '6 hours ago' },
+];
+
+const statusClassNames = {
+  Thriving: 'statusThriving',
+  'Needs Attention': 'statusNeedsAttention',
+  'Vet Required': 'statusVetRequired',
+};
+
+export default function RockRoster() {
+  return (
+    <main className="rockRosterScreen">
+      <style>{`
+        .rockRosterScreen {
+          min-height: calc(100vh - 49px);
+          background:
+            radial-gradient(circle at 12% 0%, rgba(156, 183, 132, 0.34), transparent 28rem),
+            linear-gradient(135deg, #f7f3e9 0%, #eff3ee 48%, #e8eef2 100%);
+          color: #253029;
+          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+          padding: 40px clamp(18px, 4vw, 56px);
+        }
+
+        .rosterShell {
+          max-width: 1120px;
+          margin: 0 auto;
+        }
+
+        .rosterHeader {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 24px;
+          margin-bottom: 28px;
+        }
+
+        .eyebrow {
+          margin: 0 0 8px;
+          color: #637466;
+          font-size: 12px;
+          font-weight: 800;
+          letter-spacing: 0;
+          text-transform: uppercase;
+        }
+
+        .rosterTitle {
+          margin: 0;
+          color: #1f2a23;
+          font-size: clamp(34px, 5vw, 54px);
+          line-height: 1;
+          letter-spacing: 0;
+        }
+
+        .rosterSubtitle {
+          margin: 12px 0 0;
+          color: #5b675f;
+          font-size: 17px;
+          line-height: 1.45;
+        }
+
+        .addRockButton,
+        .checkInButton {
+          border: 0;
+          border-radius: 8px;
+          cursor: pointer;
+          font: inherit;
+          font-weight: 800;
+          letter-spacing: 0;
+          transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+          white-space: nowrap;
+        }
+
+        .addRockButton {
+          background: #263f32;
+          box-shadow: 0 14px 30px rgba(38, 63, 50, 0.22);
+          color: #fffaf1;
+          padding: 13px 18px;
+        }
+
+        .addRockButton:hover,
+        .checkInButton:hover {
+          transform: translateY(-1px);
+        }
+
+        .addRockButton:focus-visible,
+        .checkInButton:focus-visible {
+          outline: 3px solid rgba(61, 102, 80, 0.35);
+          outline-offset: 3px;
+        }
+
+        .rosterPanel {
+          overflow: hidden;
+          border: 1px solid rgba(56, 75, 63, 0.18);
+          border-radius: 8px;
+          background: rgba(255, 252, 245, 0.84);
+          box-shadow: 0 24px 70px rgba(56, 75, 63, 0.12);
+        }
+
+        .rosterTable {
+          width: 100%;
+          border-collapse: collapse;
+        }
+
+        .rosterTable th {
+          background: rgba(232, 226, 211, 0.8);
+          color: #5a655d;
+          font-size: 12px;
+          letter-spacing: 0;
+          padding: 15px 18px;
+          text-align: left;
+          text-transform: uppercase;
+        }
+
+        .rosterTable td {
+          border-top: 1px solid rgba(56, 75, 63, 0.12);
+          padding: 18px;
+          vertical-align: middle;
+        }
+
+        .rosterTable tr {
+          background: rgba(255, 252, 245, 0.64);
+        }
+
+        .rosterTable tbody tr:nth-child(even) {
+          background: rgba(245, 248, 242, 0.72);
+        }
+
+        .rosterTable tbody tr:hover {
+          background: #ffffff;
+        }
+
+        .rockName {
+          color: #263029;
+          font-size: 16px;
+          font-weight: 850;
+        }
+
+        .lastCheckIn {
+          color: #58645c;
+        }
+
+        .statusPill {
+          display: inline-flex;
+          align-items: center;
+          min-height: 30px;
+          border-radius: 999px;
+          font-size: 13px;
+          font-weight: 850;
+          line-height: 1;
+          padding: 8px 12px;
+        }
+
+        .statusThriving {
+          background: #dcebd3;
+          color: #254f32;
+        }
+
+        .statusNeedsAttention {
+          background: #f4e2ba;
+          color: #725315;
+        }
+
+        .statusVetRequired {
+          background: #ecd2cf;
+          color: #7b2d29;
+        }
+
+        .checkInButton {
+          background: #eef4ee;
+          box-shadow: inset 0 0 0 1px rgba(38, 63, 50, 0.22);
+          color: #263f32;
+          padding: 10px 14px;
+        }
+
+        .checkInButton:hover {
+          background: #e3ede3;
+        }
+
+        .actionCell {
+          text-align: right;
+        }
+
+        @media (max-width: 720px) {
+          .rockRosterScreen {
+            padding: 28px 14px;
+          }
+
+          .rosterHeader {
+            align-items: stretch;
+            flex-direction: column;
+            gap: 18px;
+          }
+
+          .addRockButton {
+            align-self: flex-start;
+          }
+
+          .rosterPanel {
+            background: transparent;
+            border: 0;
+            box-shadow: none;
+          }
+
+          .rosterTable,
+          .rosterTable thead,
+          .rosterTable tbody,
+          .rosterTable th,
+          .rosterTable td,
+          .rosterTable tr {
+            display: block;
+          }
+
+          .rosterTable thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+          }
+
+          .rosterTable tr {
+            border: 1px solid rgba(56, 75, 63, 0.16);
+            border-radius: 8px;
+            box-shadow: 0 16px 34px rgba(56, 75, 63, 0.1);
+            margin-bottom: 12px;
+            overflow: hidden;
+          }
+
+          .rosterTable td {
+            align-items: center;
+            border-top: 1px solid rgba(56, 75, 63, 0.1);
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px 16px;
+          }
+
+          .rosterTable td:first-child {
+            border-top: 0;
+          }
+
+          .rosterTable td::before {
+            color: #69746c;
+            content: attr(data-label);
+            flex: 0 0 auto;
+            font-size: 12px;
+            font-weight: 850;
+            text-transform: uppercase;
+          }
+
+          .actionCell {
+
+codex
+The router already imports `CareSettings`, so the missing piece is just `src/screens/CareSettings.jsx`. I found no `DESIGN.md`; the existing screens use self-contained JSX with an inline `<style>` block, so I’ll match that pattern without touching router or shared files.
+codex
+I’m adding the new screen now: local React state for the form defaults, inline scoped CSS, four section blocks, and responsive layout that keeps controls readable on narrow screens.
+apply patch
+patch: completed
+/Users/shaun/Developer/Projects/geode/without-wpds/src/screens/CareSettings.jsx
+diff --git a/without-wpds/src/screens/CareSettings.jsx b/without-wpds/src/screens/CareSettings.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..18a8f6c59bcb90a546b31aefe2cbbcb07a2b983d
+--- /dev/null
++++ b/without-wpds/src/screens/CareSettings.jsx
+@@ -0,0 +1,465 @@
++import { useState } from 'react';
++
++const initialMeals = {
++  morning: { label: 'Morning', enabled: true, time: '08:00' },
++  afternoon: { label: 'Afternoon', enabled: true, time: '13:00' },
++  evening: { label: 'Evening', enabled: false, time: '19:00' },
++};
++
++const notificationOptions = [
++  'Mood drops below threshold',
++  'Missed check-in',
++  'Weekly summary',
++  'Vet reminders',
++];
++
++export default function CareSettings() {
++  const [meals, setMeals] = useState(initialMeals);
++  const [notifications, setNotifications] = useState({
++    'Mood drops below threshold': true,
++    'Missed check-in': true,
++    'Weekly summary': false,
++    'Vet reminders': true,
++  });
++  const [carePlan, setCarePlan] = useState('Plus');
++  const [activityGoal, setActivityGoal] = useState(30);
++
++  const updateMeal = (mealKey, changes) => {
++    setMeals((currentMeals) => ({
++      ...currentMeals,
++      [mealKey]: {
++        ...currentMeals[mealKey],
++        ...changes,
++      },
++    }));
++  };
++
++  const toggleNotification = (label) => {
++    setNotifications((currentNotifications) => ({
++      ...currentNotifications,
++      [label]: !currentNotifications[label],
++    }));
++  };
++
++  return (
++    <main className="careSettingsScreen">
++      <style>{`
++        .careSettingsScreen {
++          min-height: calc(100vh - 49px);
++          background:
++            radial-gradient(circle at 8% 0%, rgba(142, 169, 141, 0.3), transparent 28rem),
++            radial-gradient(circle at 92% 12%, rgba(193, 133, 104, 0.2), transparent 24rem),
++            linear-gradient(135deg, #f7f3e9 0%, #eef4ef 48%, #e8eef2 100%);
++          color: #24302a;
++          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
++          padding: 40px clamp(18px, 4vw, 56px);
++        }
++
++        .settingsShell {
++          max-width: 920px;
++          margin: 0 auto;
++        }
++
++        .settingsHeader {
++          margin-bottom: 28px;
++        }
++
++        .settingsEyebrow {
++          margin: 0 0 8px;
++          color: #637466;
++          font-size: 12px;
++          font-weight: 850;
++          letter-spacing: 0;
++          text-transform: uppercase;
++        }
++
++        .settingsTitle {
++          margin: 0;
++          color: #1f2b24;
++          font-size: clamp(34px, 5vw, 54px);
++          line-height: 1;
++          letter-spacing: 0;
++        }
++
++        .settingsForm {
++          display: grid;
++          gap: 16px;
++        }
++
++        .settingsSection {
++          border: 1px solid rgba(56, 75, 63, 0.16);
++          border-radius: 8px;
++          background: rgba(255, 252, 245, 0.84);
++          box-shadow: 0 22px 60px rgba(56, 75, 63, 0.1);
++          padding: 24px;
++        }
++
++        .sectionHeader {
++          border-bottom: 1px solid rgba(56, 75, 63, 0.12);
++          margin: 0 0 18px;
++          padding-bottom: 14px;
++        }
++
++        .sectionTitle {
++          margin: 0;
++          color: #253029;
++          font-size: 21px;
++          line-height: 1.2;
++          letter-spacing: 0;
++        }
++
++        .fieldStack {
++          display: grid;
++          gap: 14px;
++        }
++
++        .feedingRow,
++        .checkboxRow,
++        .planGrid {
++          align-items: center;
++        }
++
++        .feedingRow {
++          display: grid;
++          grid-template-columns: minmax(180px, 1fr) minmax(126px, 160px);
++          gap: 16px;
++          min-height: 48px;
++        }
++
++        .toggleLabel,
++        .checkboxLabel,
++        .fieldLabel {
++          color: #2b372f;
++          font-size: 15px;
++          font-weight: 800;
++          letter-spacing: 0;
++        }
++
++        .toggleLabel,
++        .checkboxLabel {
++          align-items: center;
++          cursor: pointer;
++          display: inline-flex;
++          gap: 12px;
++        }
++
++        .toggleInput {
++          position: absolute;
++          opacity: 0;
++          pointer-events: none;
++        }
++
++        .toggleTrack {
++          align-items: center;
++          background: #d6ded6;
++          border: 1px solid rgba(37, 48, 41, 0.18);
++          border-radius: 999px;
++          box-sizing: border-box;
++          display: inline-flex;
++          flex: 0 0 auto;
++          height: 30px;
++          padding: 3px;
++          transition: background 160ms ease, border-color 160ms ease;
++          width: 54px;
++        }
++
++        .toggleKnob {
++          background: #ffffff;
++          border-radius: 999px;
++          box-shadow: 0 2px 8px rgba(37, 48, 41, 0.22);
++          display: block;
++          height: 22px;
++          transform: translateX(0);
++          transition: transform 160ms ease;
++          width: 22px;
++        }
++
++        .toggleInput:checked + .toggleTrack {
++          background: #4f7f78;
++          border-color: #4f7f78;
++        }
++
++        .toggleInput:checked + .toggleTrack .toggleKnob {
++          transform: translateX(24px);
++        }
++
++        .toggleInput:focus-visible + .toggleTrack,
++        .checkboxInput:focus-visible,
++        .textField:focus,
++        .saveButton:focus-visible,
++        .dangerButton:focus-visible {
++          outline: 3px solid rgba(61, 102, 80, 0.32);
++          outline-offset: 3px;
++        }
++
++        .timeField,
++        .textField {
++          border: 1px solid rgba(56, 75, 63, 0.24);
++          border-radius: 8px;
++          box-sizing: border-box;
++          color: #24302a;
++          font: inherit;
++          font-weight: 750;
++          min-height: 42px;
++          padding: 9px 11px;
++          width: 100%;
++        }
++
++        .timeField {
++          background: #fffdf8;
++        }
++
++        .timePlaceholder {
++          color: #6a756d;
++          font-size: 14px;
++          font-weight: 750;
++          justify-self: start;
++        }
++
++        .checkboxRow {
++          display: flex;
++          min-height: 34px;
++        }
++
++        .checkboxInput {
++          accent-color: #4f7f78;
++          height: 18px;
++          margin: 0;
++          width: 18px;
++        }
++
++        .planGrid {
++          display: grid;
++          grid-template-columns: repeat(2, minmax(0, 1fr));
++          gap: 18px;
++        }
++
++        .fieldGroup {
++          display: grid;
++          gap: 8px;
++        }
++
++        .textField {
++          background: #fffdf8;
++        }
++
++        .dangerSection {
++          background: #fff7f5;
++          border-color: rgba(140, 46, 38, 0.28);
++          box-shadow: 0 22px 60px rgba(96, 38, 34, 0.1);
++        }
++
++        .dangerSection .sectionHeader {
++          border-bottom-color: rgba(140, 46, 38, 0.16);
++        }
++
++        .dangerSection .sectionTitle {
++          color: #7b2d29;
++        }
++
++        .dangerText {
++          color: #6e4742;
++          font-size: 14px;
++          line-height: 1.45;
++          margin: 0 0 16px;
++          max-width: 620px;
++        }
++
++        .dangerButton,
++        .saveButton {
++          border: 0;
++          border-radius: 8px;
++          cursor: pointer;
++          font: inherit;
++          font-weight: 850;
++          letter-spacing: 0;
++          min-height: 44px;
++          transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
++        }
++
++        .dangerButton {
++          background: #9b2f2a;
++          box-shadow: 0 12px 28px rgba(155, 47, 42, 0.22);
++          color: #fff8f4;
++          padding: 12px 16px;
++        }
++
++        .dangerButton:hover,
++        .saveButton:hover {
++          transform: translateY(-1px);
++        }
++
++        .dangerButton:hover {
++          background: #862722;
++        }
++
++        .formActions {
++          display: flex;
++          justify-content: flex-end;
++          padding-top: 4px;
++        }
++
++        .saveButton {
++          background: #263f32;
++          box-shadow: 0 14px 30px rgba(38, 63, 50, 0.22);
++          color: #fffaf1;
++          padding: 13px 20px;
++        }
++
++        .saveButton:hover {
++          background: #1f3529;
++        }
++
++        @media (max-width: 720px) {
++          .careSettingsScreen {
++            padding: 28px 14px;
++          }
++
++          .settingsSection {
++            padding: 20px 16px;
++          }
++
++          .feedingRow,
++          .planGrid {
++            grid-template-columns: 1fr;
++          }
++
++          .feedingRow {
++            gap: 8px;
++          }
++
++          .timeField,
++          .timePlaceholder {
++            margin-left: 66px;
++            width: calc(100% - 66px);
++          }
++
++          .formActions {
++            justify-content: stretch;
++          }
++
++          .saveButton,
++          .dangerButton {
++            width: 100%;
++          }
++        }
++      `}</style>
++
++      <div className="settingsShell">
++        <header className="settingsHeader">
++          <p className="settingsEyebrow">Geode Care</p>
++          <h1 className="settingsTitle">Care Settings</h1>
++        </header>
++
++        <form className="settingsForm" onSubmit={(event) => event.preventDefault()}>
++          <section className="settingsSection" aria-labelledby="feedingScheduleTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="feedingScheduleTitle">Feeding Schedule</h2>
++            </header>
++
++            <div className="fieldStack">
++              {Object.entries(meals).map(([mealKey, meal]) => (
++                <div className="feedingRow" key={mealKey}>
++                  <label className="toggleLabel">
++                    <input
++                      checked={meal.enabled}
++                      className="toggleInput"
++                      onChange={(event) => updateMeal(mealKey, { enabled: event.target.checked })}
++                      type="checkbox"
++                    />
++                    <span className="toggleTrack" aria-hidden="true">
++                      <span className="toggleKnob" />
++                    </span>
++                    <span>{meal.label}</span>
++                  </label>
++
++                  {meal.enabled ? (
++                    <input
++                      aria-label={`${meal.label} feeding time`}
++                      className="timeField"
++                      onChange={(event) => updateMeal(mealKey, { time: event.target.value })}
++                      type="time"
++                      value={meal.time}
++                    />
++                  ) : (
++                    <span className="timePlaceholder">Paused</span>
++                  )}
++                </div>
++              ))}
++            </div>
++          </section>
++
++          <section className="settingsSection" aria-labelledby="notificationsTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="notificationsTitle">Notifications</h2>
++            </header>
++
++            <div className="fieldStack">
++              {notificationOptions.map((option) => (
++                <div className="checkboxRow" key={option}>
++                  <label className="checkboxLabel">
++                    <input
++                      checked={notifications[option]}
++                      className="checkboxInput"
++                      onChange={() => toggleNotification(option)}
++                      type="checkbox"
++                    />
++                    <span>{option}</span>
++                  </label>
++                </div>
++              ))}
++            </div>
++          </section>
++
++          <section className="settingsSection" aria-labelledby="defaultCarePlanTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="defaultCarePlanTitle">Default Care Plan</h2>
++            </header>
++
++            <div className="planGrid">
++              <label className="fieldGroup">
++                <span className="fieldLabel">Care plan</span>
++                <select
++                  className="textField"
++                  onChange={(event) => setCarePlan(event.target.value)}
++                  value={carePlan}
++                >
++                  <option>Basic</option>
++                  <option>Plus</option>
++                  <option>Premium</option>
++                </select>
++              </label>
++
++              <label className="fieldGroup">
++                <span className="fieldLabel">Daily activity goal (minutes)</span>
++                <input
++                  className="textField"
++                  min="0"
++                  onChange={(event) => setActivityGoal(event.target.value)}
++                  step="5"
++                  type="number"
++                  value={activityGoal}
++                />
++              </label>
++            </div>
++          </section>
++
++          <section className="settingsSection dangerSection" aria-labelledby="dangerZoneTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="dangerZoneTitle">Danger Zone</h2>
++            </header>
++
++            <p className="dangerText">
++              This clears every pet rock profile, saved check-in, and historical care record from Geode.
++            </p>
++            <button className="dangerButton" type="button">Delete all rocks and care history</button>
++          </section>
++
++          <div className="formActions">
++            <button className="saveButton" type="submit">Save Changes</button>
++          </div>
++        </form>
++      </div>
++    </main>
++  );
++}
+
+diff --git a/without-wpds/src/screens/CareSettings.jsx b/without-wpds/src/screens/CareSettings.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..18a8f6c59bcb90a546b31aefe2cbbcb07a2b983d
+--- /dev/null
++++ b/without-wpds/src/screens/CareSettings.jsx
+@@ -0,0 +1,465 @@
++import { useState } from 'react';
++
++const initialMeals = {
++  morning: { label: 'Morning', enabled: true, time: '08:00' },
++  afternoon: { label: 'Afternoon', enabled: true, time: '13:00' },
++  evening: { label: 'Evening', enabled: false, time: '19:00' },
++};
++
++const notificationOptions = [
++  'Mood drops below threshold',
++  'Missed check-in',
++  'Weekly summary',
++  'Vet reminders',
++];
++
++export default function CareSettings() {
++  const [meals, setMeals] = useState(initialMeals);
++  const [notifications, setNotifications] = useState({
++    'Mood drops below threshold': true,
++    'Missed check-in': true,
++    'Weekly summary': false,
++    'Vet reminders': true,
++  });
++  const [carePlan, setCarePlan] = useState('Plus');
++  const [activityGoal, setActivityGoal] = useState(30);
++
++  const updateMeal = (mealKey, changes) => {
++    setMeals((currentMeals) => ({
++      ...currentMeals,
++      [mealKey]: {
++        ...currentMeals[mealKey],
++        ...changes,
++      },
++    }));
++  };
++
++  const toggleNotification = (label) => {
++    setNotifications((currentNotifications) => ({
++      ...currentNotifications,
++      [label]: !currentNotifications[label],
++    }));
++  };
++
++  return (
++    <main className="careSettingsScreen">
++      <style>{`
++        .careSettingsScreen {
++          min-height: calc(100vh - 49px);
++          background:
++            radial-gradient(circle at 8% 0%, rgba(142, 169, 141, 0.3), transparent 28rem),
++            radial-gradient(circle at 92% 12%, rgba(193, 133, 104, 0.2), transparent 24rem),
++            linear-gradient(135deg, #f7f3e9 0%, #eef4ef 48%, #e8eef2 100%);
++          color: #24302a;
++          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
++          padding: 40px clamp(18px, 4vw, 56px);
++        }
++
++        .settingsShell {
++          max-width: 920px;
++          margin: 0 auto;
++        }
++
++        .settingsHeader {
++          margin-bottom: 28px;
++        }
++
++        .settingsEyebrow {
++          margin: 0 0 8px;
++          color: #637466;
++          font-size: 12px;
++          font-weight: 850;
++          letter-spacing: 0;
++          text-transform: uppercase;
++        }
++
++        .settingsTitle {
++          margin: 0;
++          color: #1f2b24;
++          font-size: clamp(34px, 5vw, 54px);
++          line-height: 1;
++          letter-spacing: 0;
++        }
++
++        .settingsForm {
++          display: grid;
++          gap: 16px;
++        }
++
++        .settingsSection {
++          border: 1px solid rgba(56, 75, 63, 0.16);
++          border-radius: 8px;
++          background: rgba(255, 252, 245, 0.84);
++          box-shadow: 0 22px 60px rgba(56, 75, 63, 0.1);
++          padding: 24px;
++        }
++
++        .sectionHeader {
++          border-bottom: 1px solid rgba(56, 75, 63, 0.12);
++          margin: 0 0 18px;
++          padding-bottom: 14px;
++        }
++
++        .sectionTitle {
++          margin: 0;
++          color: #253029;
++          font-size: 21px;
++          line-height: 1.2;
++          letter-spacing: 0;
++        }
++
++        .fieldStack {
++          display: grid;
++          gap: 14px;
++        }
++
++        .feedingRow,
++        .checkboxRow,
++        .planGrid {
++          align-items: center;
++        }
++
++        .feedingRow {
++          display: grid;
++          grid-template-columns: minmax(180px, 1fr) minmax(126px, 160px);
++          gap: 16px;
++          min-height: 48px;
++        }
++
++        .toggleLabel,
++        .checkboxLabel,
++        .fieldLabel {
++          color: #2b372f;
++          font-size: 15px;
++          font-weight: 800;
++          letter-spacing: 0;
++        }
++
++        .toggleLabel,
++        .checkboxLabel {
++          align-items: center;
++          cursor: pointer;
++          display: inline-flex;
++          gap: 12px;
++        }
++
++        .toggleInput {
++          position: absolute;
++          opacity: 0;
++          pointer-events: none;
++        }
++
++        .toggleTrack {
++          align-items: center;
++          background: #d6ded6;
++          border: 1px solid rgba(37, 48, 41, 0.18);
++          border-radius: 999px;
++          box-sizing: border-box;
++          display: inline-flex;
++          flex: 0 0 auto;
++          height: 30px;
++          padding: 3px;
++          transition: background 160ms ease, border-color 160ms ease;
++          width: 54px;
++        }
++
++        .toggleKnob {
++          background: #ffffff;
++          border-radius: 999px;
++          box-shadow: 0 2px 8px rgba(37, 48, 41, 0.22);
++          display: block;
++          height: 22px;
++          transform: translateX(0);
++          transition: transform 160ms ease;
++          width: 22px;
++        }
++
++        .toggleInput:checked + .toggleTrack {
++          background: #4f7f78;
++          border-color: #4f7f78;
++        }
++
++        .toggleInput:checked + .toggleTrack .toggleKnob {
++          transform: translateX(24px);
++        }
++
++        .toggleInput:focus-visible + .toggleTrack,
++        .checkboxInput:focus-visible,
++        .textField:focus,
++        .saveButton:focus-visible,
++        .dangerButton:focus-visible {
++          outline: 3px solid rgba(61, 102, 80, 0.32);
++          outline-offset: 3px;
++        }
++
++        .timeField,
++        .textField {
++          border: 1px solid rgba(56, 75, 63, 0.24);
++          border-radius: 8px;
++          box-sizing: border-box;
++          color: #24302a;
++          font: inherit;
++          font-weight: 750;
++          min-height: 42px;
++          padding: 9px 11px;
++          width: 100%;
++        }
++
++        .timeField {
++          background: #fffdf8;
++        }
++
++        .timePlaceholder {
++          color: #6a756d;
++          font-size: 14px;
++          font-weight: 750;
++          justify-self: start;
++        }
++
++        .checkboxRow {
++          display: flex;
++          min-height: 34px;
++        }
++
++        .checkboxInput {
++          accent-color: #4f7f78;
++          height: 18px;
++          margin: 0;
++          width: 18px;
++        }
++
++        .planGrid {
++          display: grid;
++          grid-template-columns: repeat(2, minmax(0, 1fr));
++          gap: 18px;
++        }
++
++        .fieldGroup {
++          display: grid;
++          gap: 8px;
++        }
++
++        .textField {
++          background: #fffdf8;
++        }
++
++        .dangerSection {
++          background: #fff7f5;
++          border-color: rgba(140, 46, 38, 0.28);
++          box-shadow: 0 22px 60px rgba(96, 38, 34, 0.1);
++        }
++
++        .dangerSection .sectionHeader {
++          border-bottom-color: rgba(140, 46, 38, 0.16);
++        }
++
++        .dangerSection .sectionTitle {
++          color: #7b2d29;
++        }
++
++        .dangerText {
++          color: #6e4742;
++          font-size: 14px;
++          line-height: 1.45;
++          margin: 0 0 16px;
++          max-width: 620px;
++        }
++
++        .dangerButton,
++        .saveButton {
++          border: 0;
++          border-radius: 8px;
++          cursor: pointer;
++          font: inherit;
++          font-weight: 850;
++          letter-spacing: 0;
++          min-height: 44px;
++          transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
++        }
++
++        .dangerButton {
++          background: #9b2f2a;
++          box-shadow: 0 12px 28px rgba(155, 47, 42, 0.22);
++          color: #fff8f4;
++          padding: 12px 16px;
++        }
++
++        .dangerButton:hover,
++        .saveButton:hover {
++          transform: translateY(-1px);
++        }
++
++        .dangerButton:hover {
++          background: #862722;
++        }
++
++        .formActions {
++          display: flex;
++          justify-content: flex-end;
++          padding-top: 4px;
++        }
++
++        .saveButton {
++          background: #263f32;
++          box-shadow: 0 14px 30px rgba(38, 63, 50, 0.22);
++          color: #fffaf1;
++          padding: 13px 20px;
++        }
++
++        .saveButton:hover {
++          background: #1f3529;
++        }
++
++        @media (max-width: 720px) {
++          .careSettingsScreen {
++            padding: 28px 14px;
++          }
++
++          .settingsSection {
++            padding: 20px 16px;
++          }
++
++          .feedingRow,
++          .planGrid {
++            grid-template-columns: 1fr;
++          }
++
++          .feedingRow {
++            gap: 8px;
++          }
++
++          .timeField,
++          .timePlaceholder {
++            margin-left: 66px;
++            width: calc(100% - 66px);
++          }
++
++          .formActions {
++            justify-content: stretch;
++          }
++
++          .saveButton,
++          .dangerButton {
++            width: 100%;
++          }
++        }
++      `}</style>
++
++      <div className="settingsShell">
++        <header className="settingsHeader">
++          <p className="settingsEyebrow">Geode Care</p>
++          <h1 className="settingsTitle">Care Settings</h1>
++        </header>
++
++        <form className="settingsForm" onSubmit={(event) => event.preventDefault()}>
++          <section className="settingsSection" aria-labelledby="feedingScheduleTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="feedingScheduleTitle">Feeding Schedule</h2>
++            </header>
++
++            <div className="fieldStack">
++              {Object.entries(meals).map(([mealKey, meal]) => (
++                <div className="feedingRow" key={mealKey}>
++                  <label className="toggleLabel">
++                    <input
++                      checked={meal.enabled}
++                      className="toggleInput"
++                      onChange={(event) => updateMeal(mealKey, { enabled: event.target.checked })}
++                      type="checkbox"
++                    />
++                    <span className="toggleTrack" aria-hidden="true">
++                      <span className="toggleKnob" />
++                    </span>
++                    <span>{meal.label}</span>
++                  </label>
++
++                  {meal.enabled ? (
++                    <input
++                      aria-label={`${meal.label} feeding time`}
++                      className="timeField"
++                      onChange={(event) => updateMeal(mealKey, { time: event.target.value })}
++                      type="time"
++                      value={meal.time}
++                    />
++                  ) : (
++                    <span className="timePlaceholder">Paused</span>
++                  )}
++                </div>
++              ))}
++            </div>
++          </section>
++
++          <section className="settingsSection" aria-labelledby="notificationsTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="notificationsTitle">Notifications</h2>
++            </header>
++
++            <div className="fieldStack">
++              {notificationOptions.map((option) => (
++                <div className="checkboxRow" key={option}>
++                  <label className="checkboxLabel">
++                    <input
++                      checked={notifications[option]}
++                      className="checkboxInput"
++                      onChange={() => toggleNotification(option)}
++                      type="checkbox"
++                    />
++                    <span>{option}</span>
++                  </label>
++                </div>
++              ))}
++            </div>
++          </section>
++
++          <section className="settingsSection" aria-labelledby="defaultCarePlanTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="defaultCarePlanTitle">Default Care Plan</h2>
++            </header>
++
++            <div className="planGrid">
++              <label className="fieldGroup">
++                <span className="fieldLabel">Care plan</span>
++                <select
++                  className="textField"
++                  onChange={(event) => setCarePlan(event.target.value)}
++                  value={carePlan}
++                >
++                  <option>Basic</option>
++                  <option>Plus</option>
++                  <option>Premium</option>
++                </select>
++              </label>
++
++              <label className="fieldGroup">
++                <span className="fieldLabel">Daily activity goal (minutes)</span>
++                <input
++                  className="textField"
++                  min="0"
++                  onChange={(event) => setActivityGoal(event.target.value)}
++                  step="5"
++                  type="number"
++                  value={activityGoal}
++                />
++              </label>
++            </div>
++          </section>
++
++          <section className="settingsSection dangerSection" aria-labelledby="dangerZoneTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="dangerZoneTitle">Danger Zone</h2>
++            </header>
++
++            <p className="dangerText">
++              This clears every pet rock profile, saved check-in, and historical care record from Geode.
++            </p>
++            <button className="dangerButton" type="button">Delete all rocks and care history</button>
++          </section>
++
++          <div className="formActions">
++            <button className="saveButton" type="submit">Save Changes</button>
++          </div>
++        </form>
++      </div>
++    </main>
++  );
++}
+
+codex
+The screen file is in place. I’m checking the available project scripts next, then I’ll run the lowest-cost validation that fits this Vite app.
+exec
+/bin/zsh -lc "sed -n '1,220p' package.json" in /Users/shaun/Developer/Projects/geode/without-wpds
+ succeeded in 0ms:
+{
+  "name": "without-wpds",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^6.0.1",
+    "eslint": "^10.2.1",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.5.0",
+    "vite": "^8.0.10"
+  }
+}
+
+exec
+/bin/zsh -lc 'git diff -- src/screens/CareSettings.jsx' in /Users/shaun/Developer/Projects/geode/without-wpds
+ succeeded in 0ms:
+diff --git a/without-wpds/src/screens/CareSettings.jsx b/without-wpds/src/screens/CareSettings.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..18a8f6c59bcb90a546b31aefe2cbbcb07a2b983d
+--- /dev/null
++++ b/without-wpds/src/screens/CareSettings.jsx
+@@ -0,0 +1,465 @@
++import { useState } from 'react';
++
++const initialMeals = {
++  morning: { label: 'Morning', enabled: true, time: '08:00' },
++  afternoon: { label: 'Afternoon', enabled: true, time: '13:00' },
++  evening: { label: 'Evening', enabled: false, time: '19:00' },
++};
++
++const notificationOptions = [
++  'Mood drops below threshold',
++  'Missed check-in',
++  'Weekly summary',
++  'Vet reminders',
++];
++
++export default function CareSettings() {
++  const [meals, setMeals] = useState(initialMeals);
++  const [notifications, setNotifications] = useState({
++    'Mood drops below threshold': true,
++    'Missed check-in': true,
++    'Weekly summary': false,
++    'Vet reminders': true,
++  });
++  const [carePlan, setCarePlan] = useState('Plus');
++  const [activityGoal, setActivityGoal] = useState(30);
++
++  const updateMeal = (mealKey, changes) => {
++    setMeals((currentMeals) => ({
++      ...currentMeals,
++      [mealKey]: {
++        ...currentMeals[mealKey],
++        ...changes,
++      },
++    }));
++  };
++
++  const toggleNotification = (label) => {
++    setNotifications((currentNotifications) => ({
++      ...currentNotifications,
++      [label]: !currentNotifications[label],
++    }));
++  };
++
++  return (
++    <main className="careSettingsScreen">
++      <style>{`
++        .careSettingsScreen {
++          min-height: calc(100vh - 49px);
++          background:
++            radial-gradient(circle at 8% 0%, rgba(142, 169, 141, 0.3), transparent 28rem),
++            radial-gradient(circle at 92% 12%, rgba(193, 133, 104, 0.2), transparent 24rem),
++            linear-gradient(135deg, #f7f3e9 0%, #eef4ef 48%, #e8eef2 100%);
++          color: #24302a;
++          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
++          padding: 40px clamp(18px, 4vw, 56px);
++        }
++
++        .settingsShell {
++          max-width: 920px;
++          margin: 0 auto;
++        }
++
++        .settingsHeader {
++          margin-bottom: 28px;
++        }
++
++        .settingsEyebrow {
++          margin: 0 0 8px;
++          color: #637466;
++          font-size: 12px;
++          font-weight: 850;
++          letter-spacing: 0;
++          text-transform: uppercase;
++        }
++
++        .settingsTitle {
++          margin: 0;
++          color: #1f2b24;
++          font-size: clamp(34px, 5vw, 54px);
++          line-height: 1;
++          letter-spacing: 0;
++        }
++
++        .settingsForm {
++          display: grid;
++          gap: 16px;
++        }
++
++        .settingsSection {
++          border: 1px solid rgba(56, 75, 63, 0.16);
++          border-radius: 8px;
++          background: rgba(255, 252, 245, 0.84);
++          box-shadow: 0 22px 60px rgba(56, 75, 63, 0.1);
++          padding: 24px;
++        }
++
++        .sectionHeader {
++          border-bottom: 1px solid rgba(56, 75, 63, 0.12);
++          margin: 0 0 18px;
++          padding-bottom: 14px;
++        }
++
++        .sectionTitle {
++          margin: 0;
++          color: #253029;
++          font-size: 21px;
++          line-height: 1.2;
++          letter-spacing: 0;
++        }
++
++        .fieldStack {
++          display: grid;
++          gap: 14px;
++        }
++
++        .feedingRow,
++        .checkboxRow,
++        .planGrid {
++          align-items: center;
++        }
++
++        .feedingRow {
++          display: grid;
++          grid-template-columns: minmax(180px, 1fr) minmax(126px, 160px);
++          gap: 16px;
++          min-height: 48px;
++        }
++
++        .toggleLabel,
++        .checkboxLabel,
++        .fieldLabel {
++          color: #2b372f;
++          font-size: 15px;
++          font-weight: 800;
++          letter-spacing: 0;
++        }
++
++        .toggleLabel,
++        .checkboxLabel {
++          align-items: center;
++          cursor: pointer;
++          display: inline-flex;
++          gap: 12px;
++        }
++
++        .toggleInput {
++          position: absolute;
++          opacity: 0;
++          pointer-events: none;
++        }
++
++        .toggleTrack {
++          align-items: center;
++          background: #d6ded6;
++          border: 1px solid rgba(37, 48, 41, 0.18);
++          border-radius: 999px;
++          box-sizing: border-box;
++          display: inline-flex;
++          flex: 0 0 auto;
++          height: 30px;
++          padding: 3px;
++          transition: background 160ms ease, border-color 160ms ease;
++          width: 54px;
++        }
++
++        .toggleKnob {
++          background: #ffffff;
++          border-radius: 999px;
++          box-shadow: 0 2px 8px rgba(37, 48, 41, 0.22);
++          display: block;
++          height: 22px;
++          transform: translateX(0);
++          transition: transform 160ms ease;
++          width: 22px;
++        }
++
++        .toggleInput:checked + .toggleTrack {
++          background: #4f7f78;
++          border-color: #4f7f78;
++        }
++
++        .toggleInput:checked + .toggleTrack .toggleKnob {
++          transform: translateX(24px);
++        }
++
++        .toggleInput:focus-visible + .toggleTrack,
++        .checkboxInput:focus-visible,
++        .textField:focus,
++        .saveButton:focus-visible,
++        .dangerButton:focus-visible {
++          outline: 3px solid rgba(61, 102, 80, 0.32);
++          outline-offset: 3px;
++        }
++
++        .timeField,
++        .textField {
++          border: 1px solid rgba(56, 75, 63, 0.24);
++          border-radius: 8px;
++          box-sizing: border-box;
++          color: #24302a;
++          font: inherit;
++          font-weight: 750;
++          min-height: 42px;
++          padding: 9px 11px;
++          width: 100%;
++        }
++
++        .timeField {
++          background: #fffdf8;
++        }
++
++        .timePlaceholder {
++          color: #6a756d;
++          font-size: 14px;
++          font-weight: 750;
++          justify-self: start;
++        }
++
++        .checkboxRow {
++          display: flex;
++          min-height: 34px;
++        }
++
++        .checkboxInput {
++          accent-color: #4f7f78;
++          height: 18px;
++          margin: 0;
++          width: 18px;
++        }
++
++        .planGrid {
++          display: grid;
++          grid-template-columns: repeat(2, minmax(0, 1fr));
++          gap: 18px;
++        }
++
++        .fieldGroup {
++          display: grid;
++          gap: 8px;
++        }
++
++        .textField {
++          background: #fffdf8;
++        }
++
++        .dangerSection {
++          background: #fff7f5;
++          border-color: rgba(140, 46, 38, 0.28);
++          box-shadow: 0 22px 60px rgba(96, 38, 34, 0.1);
++        }
++
++        .dangerSection .sectionHeader {
++          border-bottom-color: rgba(140, 46, 38, 0.16);
++        }
++
++        .dangerSection .sectionTitle {
++          color: #7b2d29;
++        }
++
++        .dangerText {
++          color: #6e4742;
++          font-size: 14px;
++          line-height: 1.45;
++          margin: 0 0 16px;
++          max-width: 620px;
++        }
++
++        .dangerButton,
++        .saveButton {
++          border: 0;
++          border-radius: 8px;
++          cursor: pointer;
++          font: inherit;
++          font-weight: 850;
++          letter-spacing: 0;
++          min-height: 44px;
++          transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
++        }
++
++        .dangerButton {
++          background: #9b2f2a;
++          box-shadow: 0 12px 28px rgba(155, 47, 42, 0.22);
++          color: #fff8f4;
++          padding: 12px 16px;
++        }
++
++        .dangerButton:hover,
++        .saveButton:hover {
++          transform: translateY(-1px);
++        }
++
++        .dangerButton:hover {
++          background: #862722;
++        }
++
++        .formActions {
++          display: flex;
++          justify-content: flex-end;
++          padding-top: 4px;
++        }
++
++        .saveButton {
++          background: #263f32;
++          box-shadow: 0 14px 30px rgba(38, 63, 50, 0.22);
++          color: #fffaf1;
++          padding: 13px 20px;
++        }
++
++        .saveButton:hover {
++          background: #1f3529;
++        }
++
++        @media (max-width: 720px) {
++          .careSettingsScreen {
++            padding: 28px 14px;
++          }
++
++          .settingsSection {
++            padding: 20px 16px;
++          }
++
++          .feedingRow,
++          .planGrid {
++            grid-template-columns: 1fr;
++          }
++
++          .feedingRow {
++            gap: 8px;
++          }
++
++          .timeField,
++          .timePlaceholder {
++            margin-left: 66px;
++            width: calc(100% - 66px);
++          }
++
++          .formActions {
++            justify-content: stretch;
++          }
++
++          .saveButton,
++          .dangerButton {
++            width: 100%;
++          }
++        }
++      `}</style>
++
++      <div className="settingsShell">
++        <header className="settingsHeader">
++          <p className="settingsEyebrow">Geode Care</p>
++          <h1 className="settingsTitle">Care Settings</h1>
++        </header>
++
++        <form className="settingsForm" onSubmit={(event) => event.preventDefault()}>
++          <section className="settingsSection" aria-labelledby="feedingScheduleTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="feedingScheduleTitle">Feeding Schedule</h2>
++            </header>
++
++            <div className="fieldStack">
++              {Object.entries(meals).map(([mealKey, meal]) => (
++                <div className="feedingRow" key={mealKey}>
++                  <label className="toggleLabel">
++                    <input
++                      checked={meal.enabled}
++                      className="toggleInput"
++                      onChange={(event) => updateMeal(mealKey, { enabled: event.target.checked })}
++                      type="checkbox"
++                    />
++                    <span className="toggleTrack" aria-hidden="true">
++                      <span className="toggleKnob" />
++                    </span>
++                    <span>{meal.label}</span>
++                  </label>
++
++                  {meal.enabled ? (
++                    <input
++                      aria-label={`${meal.label} feeding time`}
++                      className="timeField"
++                      onChange={(event) => updateMeal(mealKey, { time: event.target.value })}
++                      type="time"
++                      value={meal.time}
++                    />
++                  ) : (
++                    <span className="timePlaceholder">Paused</span>
++                  )}
++                </div>
++              ))}
++            </div>
++          </section>
++
++          <section className="settingsSection" aria-labelledby="notificationsTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="notificationsTitle">Notifications</h2>
++            </header>
++
++            <div className="fieldStack">
++              {notificationOptions.map((option) => (
++                <div className="checkboxRow" key={option}>
++                  <label className="checkboxLabel">
++                    <input
++                      checked={notifications[option]}
++                      className="checkboxInput"
++                      onChange={() => toggleNotification(option)}
++                      type="checkbox"
++                    />
++                    <span>{option}</span>
++                  </label>
++                </div>
++              ))}
++            </div>
++          </section>
++
++          <section className="settingsSection" aria-labelledby="defaultCarePlanTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="defaultCarePlanTitle">Default Care Plan</h2>
++            </header>
++
++            <div className="planGrid">
++              <label className="fieldGroup">
++                <span className="fieldLabel">Care plan</span>
++                <select
++                  className="textField"
++                  onChange={(event) => setCarePlan(event.target.value)}
++                  value={carePlan}
++                >
++                  <option>Basic</option>
++                  <option>Plus</option>
++                  <option>Premium</option>
++                </select>
++              </label>
++
++              <label className="fieldGroup">
++                <span className="fieldLabel">Daily activity goal (minutes)</span>
++                <input
++                  className="textField"
++                  min="0"
++                  onChange={(event) => setActivityGoal(event.target.value)}
++                  step="5"
++                  type="number"
++                  value={activityGoal}
++                />
++              </label>
++            </div>
++          </section>
++
++          <section className="settingsSection dangerSection" aria-labelledby="dangerZoneTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="dangerZoneTitle">Danger Zone</h2>
++            </header>
++
++            <p className="dangerText">
++              This clears every pet rock profile, saved check-in, and historical care record from Geode.
++            </p>
++            <button className="dangerButton" type="button">Delete all rocks and care history</button>
++          </section>
++
++          <div className="formActions">
++            <button className="saveButton" type="submit">Save Changes</button>
++          </div>
++        </form>
++      </div>
++    </main>
++  );
++}
+
+codex
+`package.json` has `build` and `lint`; I’m running both so import validity and JSX/CSS-in-JSX parsing get checked.
+exec
+/bin/zsh -lc 'npm run build' in /Users/shaun/Developer/Projects/geode/without-wpds
+exec
+/bin/zsh -lc 'npm run lint' in /Users/shaun/Developer/Projects/geode/without-wpds
+ succeeded in 684ms:
+vite v8.0.10 building client environment for production...
+[2Ktransforming...✓ 18 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.47 kB │ gzip:  0.31 kB
+dist/assets/index-BL1Jp38T.css    0.08 kB │ gzip:  0.09 kB
+dist/assets/index-Bqu_NbRY.js   167.96 kB │ gzip: 51.49 kB
+
+✓ built in 474ms
+
+diff --git a/without-wpds/src/screens/CareSettings.jsx b/without-wpds/src/screens/CareSettings.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..18a8f6c59bcb90a546b31aefe2cbbcb07a2b983d
+--- /dev/null
++++ b/without-wpds/src/screens/CareSettings.jsx
+@@ -0,0 +1,465 @@
++import { useState } from 'react';
++
++const initialMeals = {
++  morning: { label: 'Morning', enabled: true, time: '08:00' },
++  afternoon: { label: 'Afternoon', enabled: true, time: '13:00' },
++  evening: { label: 'Evening', enabled: false, time: '19:00' },
++};
++
++const notificationOptions = [
++  'Mood drops below threshold',
++  'Missed check-in',
++  'Weekly summary',
++  'Vet reminders',
++];
++
++export default function CareSettings() {
++  const [meals, setMeals] = useState(initialMeals);
++  const [notifications, setNotifications] = useState({
++    'Mood drops below threshold': true,
++    'Missed check-in': true,
++    'Weekly summary': false,
++    'Vet reminders': true,
++  });
++  const [carePlan, setCarePlan] = useState('Plus');
++  const [activityGoal, setActivityGoal] = useState(30);
++
++  const updateMeal = (mealKey, changes) => {
++    setMeals((currentMeals) => ({
++      ...currentMeals,
++      [mealKey]: {
++        ...currentMeals[mealKey],
++        ...changes,
++      },
++    }));
++  };
++
++  const toggleNotification = (label) => {
++    setNotifications((currentNotifications) => ({
++      ...currentNotifications,
++      [label]: !currentNotifications[label],
++    }));
++  };
++
++  return (
++    <main className="careSettingsScreen">
++      <style>{`
++        .careSettingsScreen {
++          min-height: calc(100vh - 49px);
++          background:
++            radial-gradient(circle at 8% 0%, rgba(142, 169, 141, 0.3), transparent 28rem),
++            radial-gradient(circle at 92% 12%, rgba(193, 133, 104, 0.2), transparent 24rem),
++            linear-gradient(135deg, #f7f3e9 0%, #eef4ef 48%, #e8eef2 100%);
++          color: #24302a;
++          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
++          padding: 40px clamp(18px, 4vw, 56px);
++        }
++
++        .settingsShell {
++          max-width: 920px;
++          margin: 0 auto;
++        }
++
++        .settingsHeader {
++          margin-bottom: 28px;
++        }
++
++        .settingsEyebrow {
++          margin: 0 0 8px;
++          color: #637466;
++          font-size: 12px;
++          font-weight: 850;
++          letter-spacing: 0;
++          text-transform: uppercase;
++        }
++
++        .settingsTitle {
++          margin: 0;
++          color: #1f2b24;
++          font-size: clamp(34px, 5vw, 54px);
++          line-height: 1;
++          letter-spacing: 0;
++        }
++
++        .settingsForm {
++          display: grid;
++          gap: 16px;
++        }
++
++        .settingsSection {
++          border: 1px solid rgba(56, 75, 63, 0.16);
++          border-radius: 8px;
++          background: rgba(255, 252, 245, 0.84);
++          box-shadow: 0 22px 60px rgba(56, 75, 63, 0.1);
++          padding: 24px;
++        }
++
++        .sectionHeader {
++          border-bottom: 1px solid rgba(56, 75, 63, 0.12);
++          margin: 0 0 18px;
++          padding-bottom: 14px;
++        }
++
++        .sectionTitle {
++          margin: 0;
++          color: #253029;
++          font-size: 21px;
++          line-height: 1.2;
++          letter-spacing: 0;
++        }
++
++        .fieldStack {
++          display: grid;
++          gap: 14px;
++        }
++
++        .feedingRow,
++        .checkboxRow,
++        .planGrid {
++          align-items: center;
++        }
++
++        .feedingRow {
++          display: grid;
++          grid-template-columns: minmax(180px, 1fr) minmax(126px, 160px);
++          gap: 16px;
++          min-height: 48px;
++        }
++
++        .toggleLabel,
++        .checkboxLabel,
++        .fieldLabel {
++          color: #2b372f;
++          font-size: 15px;
++          font-weight: 800;
++          letter-spacing: 0;
++        }
++
++        .toggleLabel,
++        .checkboxLabel {
++          align-items: center;
++          cursor: pointer;
++          display: inline-flex;
++          gap: 12px;
++        }
++
++        .toggleInput {
++          position: absolute;
++          opacity: 0;
++          pointer-events: none;
++        }
++
++        .toggleTrack {
++          align-items: center;
++          background: #d6ded6;
++          border: 1px solid rgba(37, 48, 41, 0.18);
++          border-radius: 999px;
++          box-sizing: border-box;
++          display: inline-flex;
++          flex: 0 0 auto;
++          height: 30px;
++          padding: 3px;
++          transition: background 160ms ease, border-color 160ms ease;
++          width: 54px;
++        }
++
++        .toggleKnob {
++          background: #ffffff;
++          border-radius: 999px;
++          box-shadow: 0 2px 8px rgba(37, 48, 41, 0.22);
++          display: block;
++          height: 22px;
++          transform: translateX(0);
++          transition: transform 160ms ease;
++          width: 22px;
++        }
++
++        .toggleInput:checked + .toggleTrack {
++          background: #4f7f78;
++          border-color: #4f7f78;
++        }
++
++        .toggleInput:checked + .toggleTrack .toggleKnob {
++          transform: translateX(24px);
++        }
++
++        .toggleInput:focus-visible + .toggleTrack,
++        .checkboxInput:focus-visible,
++        .textField:focus,
++        .saveButton:focus-visible,
++        .dangerButton:focus-visible {
++          outline: 3px solid rgba(61, 102, 80, 0.32);
++          outline-offset: 3px;
++        }
++
++        .timeField,
++        .textField {
++          border: 1px solid rgba(56, 75, 63, 0.24);
++          border-radius: 8px;
++          box-sizing: border-box;
++          color: #24302a;
++          font: inherit;
++          font-weight: 750;
++          min-height: 42px;
++          padding: 9px 11px;
++          width: 100%;
++        }
++
++        .timeField {
++          background: #fffdf8;
++        }
++
++        .timePlaceholder {
++          color: #6a756d;
++          font-size: 14px;
++          font-weight: 750;
++          justify-self: start;
++        }
++
++        .checkboxRow {
++          display: flex;
++          min-height: 34px;
++        }
++
++        .checkboxInput {
++          accent-color: #4f7f78;
++          height: 18px;
++          margin: 0;
++          width: 18px;
++        }
++
++        .planGrid {
++          display: grid;
++          grid-template-columns: repeat(2, minmax(0, 1fr));
++          gap: 18px;
++        }
++
++        .fieldGroup {
++          display: grid;
++          gap: 8px;
++        }
++
++        .textField {
++          background: #fffdf8;
++        }
++
++        .dangerSection {
++          background: #fff7f5;
++          border-color: rgba(140, 46, 38, 0.28);
++          box-shadow: 0 22px 60px rgba(96, 38, 34, 0.1);
++        }
++
++        .dangerSection .sectionHeader {
++          border-bottom-color: rgba(140, 46, 38, 0.16);
++        }
++
++        .dangerSection .sectionTitle {
++          color: #7b2d29;
++        }
++
++        .dangerText {
++          color: #6e4742;
++          font-size: 14px;
++          line-height: 1.45;
++          margin: 0 0 16px;
++          max-width: 620px;
++        }
++
++        .dangerButton,
++        .saveButton {
++          border: 0;
++          border-radius: 8px;
++          cursor: pointer;
++          font: inherit;
++          font-weight: 850;
++          letter-spacing: 0;
++          min-height: 44px;
++          transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
++        }
++
++        .dangerButton {
++          background: #9b2f2a;
++          box-shadow: 0 12px 28px rgba(155, 47, 42, 0.22);
++          color: #fff8f4;
++          padding: 12px 16px;
++        }
++
++        .dangerButton:hover,
++        .saveButton:hover {
++          transform: translateY(-1px);
++        }
++
++        .dangerButton:hover {
++          background: #862722;
++        }
++
++        .formActions {
++          display: flex;
++          justify-content: flex-end;
++          padding-top: 4px;
++        }
++
++        .saveButton {
++          background: #263f32;
++          box-shadow: 0 14px 30px rgba(38, 63, 50, 0.22);
++          color: #fffaf1;
++          padding: 13px 20px;
++        }
++
++        .saveButton:hover {
++          background: #1f3529;
++        }
++
++        @media (max-width: 720px) {
++          .careSettingsScreen {
++            padding: 28px 14px;
++          }
++
++          .settingsSection {
++            padding: 20px 16px;
++          }
++
++          .feedingRow,
++          .planGrid {
++            grid-template-columns: 1fr;
++          }
++
++          .feedingRow {
++            gap: 8px;
++          }
++
++          .timeField,
++          .timePlaceholder {
++            margin-left: 66px;
++            width: calc(100% - 66px);
++          }
++
++          .formActions {
++            justify-content: stretch;
++          }
++
++          .saveButton,
++          .dangerButton {
++            width: 100%;
++          }
++        }
++      `}</style>
++
++      <div className="settingsShell">
++        <header className="settingsHeader">
++          <p className="settingsEyebrow">Geode Care</p>
++          <h1 className="settingsTitle">Care Settings</h1>
++        </header>
++
++        <form className="settingsForm" onSubmit={(event) => event.preventDefault()}>
++          <section className="settingsSection" aria-labelledby="feedingScheduleTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="feedingScheduleTitle">Feeding Schedule</h2>
++            </header>
++
++            <div className="fieldStack">
++              {Object.entries(meals).map(([mealKey, meal]) => (
++                <div className="feedingRow" key={mealKey}>
++                  <label className="toggleLabel">
++                    <input
++                      checked={meal.enabled}
++                      className="toggleInput"
++                      onChange={(event) => updateMeal(mealKey, { enabled: event.target.checked })}
++                      type="checkbox"
++                    />
++                    <span className="toggleTrack" aria-hidden="true">
++                      <span className="toggleKnob" />
++                    </span>
++                    <span>{meal.label}</span>
++                  </label>
++
++                  {meal.enabled ? (
++                    <input
++                      aria-label={`${meal.label} feeding time`}
++                      className="timeField"
++                      onChange={(event) => updateMeal(mealKey, { time: event.target.value })}
++                      type="time"
++                      value={meal.time}
++                    />
++                  ) : (
++                    <span className="timePlaceholder">Paused</span>
++                  )}
++                </div>
++              ))}
++            </div>
++          </section>
++
++          <section className="settingsSection" aria-labelledby="notificationsTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="notificationsTitle">Notifications</h2>
++            </header>
++
++            <div className="fieldStack">
++              {notificationOptions.map((option) => (
++                <div className="checkboxRow" key={option}>
++                  <label className="checkboxLabel">
++                    <input
++                      checked={notifications[option]}
++                      className="checkboxInput"
++                      onChange={() => toggleNotification(option)}
++                      type="checkbox"
++                    />
++                    <span>{option}</span>
++                  </label>
++                </div>
++              ))}
++            </div>
++          </section>
++
++          <section className="settingsSection" aria-labelledby="defaultCarePlanTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="defaultCarePlanTitle">Default Care Plan</h2>
++            </header>
++
++            <div className="planGrid">
++              <label className="fieldGroup">
++                <span className="fieldLabel">Care plan</span>
++                <select
++                  className="textField"
++                  onChange={(event) => setCarePlan(event.target.value)}
++                  value={carePlan}
++                >
++                  <option>Basic</option>
++                  <option>Plus</option>
++                  <option>Premium</option>
++                </select>
++              </label>
++
++              <label className="fieldGroup">
++                <span className="fieldLabel">Daily activity goal (minutes)</span>
++                <input
++                  className="textField"
++                  min="0"
++                  onChange={(event) => setActivityGoal(event.target.value)}
++                  step="5"
++                  type="number"
++                  value={activityGoal}
++                />
++              </label>
++            </div>
++          </section>
++
++          <section className="settingsSection dangerSection" aria-labelledby="dangerZoneTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="dangerZoneTitle">Danger Zone</h2>
++            </header>
++
++            <p className="dangerText">
++              This clears every pet rock profile, saved check-in, and historical care record from Geode.
++            </p>
++            <button className="dangerButton" type="button">Delete all rocks and care history</button>
++          </section>
++
++          <div className="formActions">
++            <button className="saveButton" type="submit">Save Changes</button>
++          </div>
++        </form>
++      </div>
++    </main>
++  );
++}
+
+ exited 1 in 1295ms:
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/figma/skills/figma-generate-library/scripts/bindVariablesToComponent.js
+  28:16  error  'bindVariablesToComponent' is defined but never used  no-unused-vars
+  37:27  error  'figma' is not defined                                no-undef
+  42:27  error  'figma' is not defined                                no-undef
+  50:27  error  'figma' is not defined                                no-undef
+  63:29  error  'figma' is not defined                                no-undef
+  67:29  error  'figma' is not defined                                no-undef
+  74:29  error  'figma' is not defined                                no-undef
+  99:30  error  'figma' is not defined                                no-undef
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/figma/skills/figma-generate-library/scripts/cleanupOrphans.js
+   22:16  error  'cleanupOrphans' is defined but never used  no-unused-vars
+   28:24  error  'figma' is not defined                      no-undef
+   34:22  error  'figma' is not defined                      no-undef
+   41:11  error  'figma' is not defined                      no-undef
+   70:9   error  'figma' is not defined                      no-undef
+   78:30  error  'figma' is not defined                      no-undef
+   88:32  error  'figma' is not defined                      no-undef
+   98:11  error  'figma' is not defined                      no-undef
+   99:12  error  '_' is defined but never used               no-unused-vars
+  101:9   error  'figma' is not defined                      no-undef
+  102:13  error  'figma' is not defined                      no-undef
+  102:39  error  'figma' is not defined                      no-undef
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/figma/skills/figma-generate-library/scripts/createComponentWithVariants.js
+   36:16  error  'createComponentWithVariants' is defined but never used  no-unused-vars
+   40:9   error  'figma' is not defined                                   no-undef
+   50:18  error  'figma' is not defined                                   no-undef
+  100:24  error  'figma' is not defined                                   no-undef
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/figma/skills/figma-generate-library/scripts/createDocumentationPage.js
+   35:16  error  'createDocumentationPage' is defined but never used  no-unused-vars
+   37:26  error  'figma' is not defined                               no-undef
+   48:9   error  'figma' is not defined                               no-undef
+   49:9   error  'figma' is not defined                               no-undef
+   50:9   error  'figma' is not defined                               no-undef
+   53:16  error  'figma' is not defined                               no-undef
+   55:9   error  'figma' is not defined                               no-undef
+   65:16  error  'figma' is not defined                               no-undef
+   91:18  error  'figma' is not defined                               no-undef
+  100:21  error  'figma' is not defined                               no-undef
+  109:22  error  'figma' is not defined                               no-undef
+  121:26  error  'figma' is not defined                               no-undef
+  136:28  error  'figma' is not defined                               no-undef
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/figma/skills/figma-generate-library/scripts/createSemanticTokens.js
+  29:16  error  'createSemanticTokens' is defined but never used  no-unused-vars
+  34:22  error  'figma' is not defined                            no-undef
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/figma/skills/figma-generate-library/scripts/createVariableCollection.js
+  20:16  error  'createVariableCollection' is defined but never used  no-unused-vars
+  26:22  error  'figma' is not defined                                no-undef
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/figma/skills/figma-generate-library/scripts/inspectFileStructure.js
+   27:16  error  'inspectFileStructure' is defined but never used  no-unused-vars
+   37:22  error  'figma' is not defined                            no-undef
+   46:29  error  'figma' is not defined                            no-undef
+   49:36  error  'figma' is not defined                            no-undef
+   64:24  error  'figma' is not defined                            no-undef
+   66:22  error  'figma' is not defined                            no-undef
+   67:11  error  'figma' is not defined                            no-undef
+   96:9   error  'figma' is not defined                            no-undef
+   99:22  error  'figma' is not defined                            no-undef
+  111:24  error  'figma' is not defined                            no-undef
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/figma/skills/figma-generate-library/scripts/rehydrateState.js
+  11:16  error  'rehydrateState' is defined but never used  no-unused-vars
+  18:22  error  'figma' is not defined                      no-undef
+  19:11  error  'figma' is not defined                      no-undef
+  50:29  error  'figma' is not defined                      no-undef
+  61:25  error  'figma' is not defined                      no-undef
+  72:19  error  'figma' is not defined                      no-undef
+  75:19  error  'figma' is not defined                      no-undef
+  78:19  error  'figma' is not defined                      no-undef
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/figma/skills/figma-generate-library/scripts/validateCreation.js
+  30:10  error  'validateCreation' is defined but never used  no-unused-vars
+  35:18  error  'figma' is not defined                        no-undef
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/plugin-eval/fixtures/metric-pack/emit-pack.js
+  1:38  error  'process' is not defined  no-undef
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/plugin-eval/scripts/plugin-eval.js
+  5:8  error  'process' is not defined  no-undef
+  7:3  error  'process' is not defined  no-undef
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/plugin-eval/src/cli.js
+  109:3  error  'process' is not defined  no-undef
+  115:5  error  'process' is not defined  no-undef
+  121:5  error  'process' is not defined  no-undef
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/plugin-eval/src/core/baseline.js
+  124:22  error  'process' is not defined  no-undef
+  125:22  error  'process' is not defined  no-undef
+  126:22  error  'process' is not defined  no-undef
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/plugin-eval/src/core/benchmark-workspace.js
+  114:27  error  'process' is not defined                                                          no-undef
+  115:20  error  'process' is not defined                                                          no-undef
+  154:7   error  The value assigned to 'installedTargetPath' is not used in subsequent statements  no-useless-assignment
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/plugin-eval/src/core/benchmark.js
+  198:54  error  'process' is not defined                                                   no-undef
+  283:22  error  'Buffer' is not defined                                                    no-undef
+  284:22  error  'Buffer' is not defined                                                    no-undef
+  389:12  error  'process' is not defined                                                   no-undef
+  464:34  error  'process' is not defined                                                   no-undef
+  502:54  error  'process' is not defined                                                   no-undef
+  507:7   error  The value assigned to 'codexVersion' is not used in subsequent statements  no-useless-assignment
+  513:12  error  'process' is not defined                                                   no-undef
+  514:12  error  'process' is not defined                                                   no-undef
+  555:12  error  'process' is not defined                                                   no-undef
+  642:34  error  'process' is not defined                                                   no-undef
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/plugin-eval/src/core/metric-packs.js
+   8:84  error  'process' is not defined  no-undef
+  14:63  error  'process' is not defined  no-undef
+  49:14  error  'process' is not defined  no-undef
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/plugin-eval/src/core/observed-usage.js
+  272:34  error  'process' is not defined  no-undef
+  275:65  error  'process' is not defined  no-undef
+  292:32  error  'process' is not defined  no-undef
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/plugin-eval/src/core/presentation.js
+  1:29  error  'relativePath' is defined but never used  no-unused-vars
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/plugin-eval/src/core/schema.js
+  17:34  error  'process' is not defined  no-undef
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/plugin-eval/src/core/workflow-guide.js
+  373:34  error  'process' is not defined  no-undef
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/plugin-eval/src/evaluators/coverage.js
+    5:10  error  'pathExists' is defined but never used  no-unused-vars
+  123:33  error  'process' is not defined                no-undef
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/plugin-eval/src/evaluators/plugin.js
+  14:35  error  'process' is not defined  no-undef
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/plugin-eval/src/evaluators/python.js
+  109:5  error  'totalImports' is assigned a value but never used  no-unused-vars
+  110:5  error  'totalClasses' is assigned a value but never used  no-unused-vars
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/plugin-eval/src/evaluators/skill.js
+  45:35  error  'process' is not defined  no-undef
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/plugin-eval/src/evaluators/typescript.js
+  110:5  error  'totalImports' is assigned a value but never used  no-unused-vars
+  111:5  error  'totalClasses' is assigned a value but never used  no-unused-vars
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/plugin-eval/src/lib/files.js
+  105:43  error  'process' is not defined  no-undef
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/plugin-eval/src/renderers/markdown.js
+  465:44  error  'mode' is defined but never used  no-unused-vars
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/plugin-eval/tests/plugin-eval.test.js
+   23:17  error  'process' is not defined  no-undef
+  488:26  error  'process' is not defined  no-undef
+  489:3   error  'process' is not defined  no-undef
+  520:14  error  'process' is not defined  no-undef
+  522:7   error  'process' is not defined  no-undef
+  648:12  error  'process' is not defined  no-undef
+  649:49  error  'process' is not defined  no-undef
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/.tmp/plugins/plugins/superpowers/skills/writing-skills/render-graphs.js
+   16:12  error  'require' is not defined  no-undef
+   17:14  error  'require' is not defined  no-undef
+   18:22  error  'require' is not defined  no-undef
+   85:16  error  'process' is not defined  no-undef
+   98:5   error  'process' is not defined  no-undef
+  107:5   error  'process' is not defined  no-undef
+  117:5   error  'process' is not defined  no-undef
+  125:5   error  'process' is not defined  no-undef
+
+/Users/shaun/Developer/Projects/geode/without-wpds/.codex/skills/.system/openai-docs/scripts/resolve-latest-model-info.js
+    3:12  error  'require' is not defined  no-undef
+    4:14  error  'require' is not defined  no-undef
+   12:13  error  'process' is not defined  no-undef
+   13:14  error  'process' is not defined  no-undef
+  131:41  error  'process' is not defined  no-undef
+  139:3   error  'process' is not defined  no-undef
+  146:3   error  'process' is not defined  no-undef
+
+✖ 125 problems (125 errors, 0 warnings)
+
+
+codex
+The production build passes. The repo-wide lint script is currently sweeping `.codex` plugin cache files and failing there, so I’m linting the new screen directly to check this change in isolation.
+exec
+/bin/zsh -lc 'npx eslint src/screens/CareSettings.jsx' in /Users/shaun/Developer/Projects/geode/without-wpds
+diff --git a/without-wpds/src/screens/CareSettings.jsx b/without-wpds/src/screens/CareSettings.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..18a8f6c59bcb90a546b31aefe2cbbcb07a2b983d
+--- /dev/null
++++ b/without-wpds/src/screens/CareSettings.jsx
+@@ -0,0 +1,465 @@
++import { useState } from 'react';
++
++const initialMeals = {
++  morning: { label: 'Morning', enabled: true, time: '08:00' },
++  afternoon: { label: 'Afternoon', enabled: true, time: '13:00' },
++  evening: { label: 'Evening', enabled: false, time: '19:00' },
++};
++
++const notificationOptions = [
++  'Mood drops below threshold',
++  'Missed check-in',
++  'Weekly summary',
++  'Vet reminders',
++];
++
++export default function CareSettings() {
++  const [meals, setMeals] = useState(initialMeals);
++  const [notifications, setNotifications] = useState({
++    'Mood drops below threshold': true,
++    'Missed check-in': true,
++    'Weekly summary': false,
++    'Vet reminders': true,
++  });
++  const [carePlan, setCarePlan] = useState('Plus');
++  const [activityGoal, setActivityGoal] = useState(30);
++
++  const updateMeal = (mealKey, changes) => {
++    setMeals((currentMeals) => ({
++      ...currentMeals,
++      [mealKey]: {
++        ...currentMeals[mealKey],
++        ...changes,
++      },
++    }));
++  };
++
++  const toggleNotification = (label) => {
++    setNotifications((currentNotifications) => ({
++      ...currentNotifications,
++      [label]: !currentNotifications[label],
++    }));
++  };
++
++  return (
++    <main className="careSettingsScreen">
++      <style>{`
++        .careSettingsScreen {
++          min-height: calc(100vh - 49px);
++          background:
++            radial-gradient(circle at 8% 0%, rgba(142, 169, 141, 0.3), transparent 28rem),
++            radial-gradient(circle at 92% 12%, rgba(193, 133, 104, 0.2), transparent 24rem),
++            linear-gradient(135deg, #f7f3e9 0%, #eef4ef 48%, #e8eef2 100%);
++          color: #24302a;
++          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
++          padding: 40px clamp(18px, 4vw, 56px);
++        }
++
++        .settingsShell {
++          max-width: 920px;
++          margin: 0 auto;
++        }
++
++        .settingsHeader {
++          margin-bottom: 28px;
++        }
++
++        .settingsEyebrow {
++          margin: 0 0 8px;
++          color: #637466;
++          font-size: 12px;
++          font-weight: 850;
++          letter-spacing: 0;
++          text-transform: uppercase;
++        }
++
++        .settingsTitle {
++          margin: 0;
++          color: #1f2b24;
++          font-size: clamp(34px, 5vw, 54px);
++          line-height: 1;
++          letter-spacing: 0;
++        }
++
++        .settingsForm {
++          display: grid;
++          gap: 16px;
++        }
++
++        .settingsSection {
++          border: 1px solid rgba(56, 75, 63, 0.16);
++          border-radius: 8px;
++          background: rgba(255, 252, 245, 0.84);
++          box-shadow: 0 22px 60px rgba(56, 75, 63, 0.1);
++          padding: 24px;
++        }
++
++        .sectionHeader {
++          border-bottom: 1px solid rgba(56, 75, 63, 0.12);
++          margin: 0 0 18px;
++          padding-bottom: 14px;
++        }
++
++        .sectionTitle {
++          margin: 0;
++          color: #253029;
++          font-size: 21px;
++          line-height: 1.2;
++          letter-spacing: 0;
++        }
++
++        .fieldStack {
++          display: grid;
++          gap: 14px;
++        }
++
++        .feedingRow,
++        .checkboxRow,
++        .planGrid {
++          align-items: center;
++        }
++
++        .feedingRow {
++          display: grid;
++          grid-template-columns: minmax(180px, 1fr) minmax(126px, 160px);
++          gap: 16px;
++          min-height: 48px;
++        }
++
++        .toggleLabel,
++        .checkboxLabel,
++        .fieldLabel {
++          color: #2b372f;
++          font-size: 15px;
++          font-weight: 800;
++          letter-spacing: 0;
++        }
++
++        .toggleLabel,
++        .checkboxLabel {
++          align-items: center;
++          cursor: pointer;
++          display: inline-flex;
++          gap: 12px;
++        }
++
++        .toggleInput {
++          position: absolute;
++          opacity: 0;
++          pointer-events: none;
++        }
++
++        .toggleTrack {
++          align-items: center;
++          background: #d6ded6;
++          border: 1px solid rgba(37, 48, 41, 0.18);
++          border-radius: 999px;
++          box-sizing: border-box;
++          display: inline-flex;
++          flex: 0 0 auto;
++          height: 30px;
++          padding: 3px;
++          transition: background 160ms ease, border-color 160ms ease;
++          width: 54px;
++        }
++
++        .toggleKnob {
++          background: #ffffff;
++          border-radius: 999px;
++          box-shadow: 0 2px 8px rgba(37, 48, 41, 0.22);
++          display: block;
++          height: 22px;
++          transform: translateX(0);
++          transition: transform 160ms ease;
++          width: 22px;
++        }
++
++        .toggleInput:checked + .toggleTrack {
++          background: #4f7f78;
++          border-color: #4f7f78;
++        }
++
++        .toggleInput:checked + .toggleTrack .toggleKnob {
++          transform: translateX(24px);
++        }
++
++        .toggleInput:focus-visible + .toggleTrack,
++        .checkboxInput:focus-visible,
++        .textField:focus,
++        .saveButton:focus-visible,
++        .dangerButton:focus-visible {
++          outline: 3px solid rgba(61, 102, 80, 0.32);
++          outline-offset: 3px;
++        }
++
++        .timeField,
++        .textField {
++          border: 1px solid rgba(56, 75, 63, 0.24);
++          border-radius: 8px;
++          box-sizing: border-box;
++          color: #24302a;
++          font: inherit;
++          font-weight: 750;
++          min-height: 42px;
++          padding: 9px 11px;
++          width: 100%;
++        }
++
++        .timeField {
++          background: #fffdf8;
++        }
++
++        .timePlaceholder {
++          color: #6a756d;
++          font-size: 14px;
++          font-weight: 750;
++          justify-self: start;
++        }
++
++        .checkboxRow {
++          display: flex;
++          min-height: 34px;
++        }
++
++        .checkboxInput {
++          accent-color: #4f7f78;
++          height: 18px;
++          margin: 0;
++          width: 18px;
++        }
++
++        .planGrid {
++          display: grid;
++          grid-template-columns: repeat(2, minmax(0, 1fr));
++          gap: 18px;
++        }
++
++        .fieldGroup {
++          display: grid;
++          gap: 8px;
++        }
++
++        .textField {
++          background: #fffdf8;
++        }
++
++        .dangerSection {
++          background: #fff7f5;
++          border-color: rgba(140, 46, 38, 0.28);
++          box-shadow: 0 22px 60px rgba(96, 38, 34, 0.1);
++        }
++
++        .dangerSection .sectionHeader {
++          border-bottom-color: rgba(140, 46, 38, 0.16);
++        }
++
++        .dangerSection .sectionTitle {
++          color: #7b2d29;
++        }
++
++        .dangerText {
++          color: #6e4742;
++          font-size: 14px;
++          line-height: 1.45;
++          margin: 0 0 16px;
++          max-width: 620px;
++        }
++
++        .dangerButton,
++        .saveButton {
++          border: 0;
++          border-radius: 8px;
++          cursor: pointer;
++          font: inherit;
++          font-weight: 850;
++          letter-spacing: 0;
++          min-height: 44px;
++          transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
++        }
++
++        .dangerButton {
++          background: #9b2f2a;
++          box-shadow: 0 12px 28px rgba(155, 47, 42, 0.22);
++          color: #fff8f4;
++          padding: 12px 16px;
++        }
++
++        .dangerButton:hover,
++        .saveButton:hover {
++          transform: translateY(-1px);
++        }
++
++        .dangerButton:hover {
++          background: #862722;
++        }
++
++        .formActions {
++          display: flex;
++          justify-content: flex-end;
++          padding-top: 4px;
++        }
++
++        .saveButton {
++          background: #263f32;
++          box-shadow: 0 14px 30px rgba(38, 63, 50, 0.22);
++          color: #fffaf1;
++          padding: 13px 20px;
++        }
++
++        .saveButton:hover {
++          background: #1f3529;
++        }
++
++        @media (max-width: 720px) {
++          .careSettingsScreen {
++            padding: 28px 14px;
++          }
++
++          .settingsSection {
++            padding: 20px 16px;
++          }
++
++          .feedingRow,
++          .planGrid {
++            grid-template-columns: 1fr;
++          }
++
++          .feedingRow {
++            gap: 8px;
++          }
++
++          .timeField,
++          .timePlaceholder {
++            margin-left: 66px;
++            width: calc(100% - 66px);
++          }
++
++          .formActions {
++            justify-content: stretch;
++          }
++
++          .saveButton,
++          .dangerButton {
++            width: 100%;
++          }
++        }
++      `}</style>
++
++      <div className="settingsShell">
++        <header className="settingsHeader">
++          <p className="settingsEyebrow">Geode Care</p>
++          <h1 className="settingsTitle">Care Settings</h1>
++        </header>
++
++        <form className="settingsForm" onSubmit={(event) => event.preventDefault()}>
++          <section className="settingsSection" aria-labelledby="feedingScheduleTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="feedingScheduleTitle">Feeding Schedule</h2>
++            </header>
++
++            <div className="fieldStack">
++              {Object.entries(meals).map(([mealKey, meal]) => (
++                <div className="feedingRow" key={mealKey}>
++                  <label className="toggleLabel">
++                    <input
++                      checked={meal.enabled}
++                      className="toggleInput"
++                      onChange={(event) => updateMeal(mealKey, { enabled: event.target.checked })}
++                      type="checkbox"
++                    />
++                    <span className="toggleTrack" aria-hidden="true">
++                      <span className="toggleKnob" />
++                    </span>
++                    <span>{meal.label}</span>
++                  </label>
++
++                  {meal.enabled ? (
++                    <input
++                      aria-label={`${meal.label} feeding time`}
++                      className="timeField"
++                      onChange={(event) => updateMeal(mealKey, { time: event.target.value })}
++                      type="time"
++                      value={meal.time}
++                    />
++                  ) : (
++                    <span className="timePlaceholder">Paused</span>
++                  )}
++                </div>
++              ))}
++            </div>
++          </section>
++
++          <section className="settingsSection" aria-labelledby="notificationsTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="notificationsTitle">Notifications</h2>
++            </header>
++
++            <div className="fieldStack">
++              {notificationOptions.map((option) => (
++                <div className="checkboxRow" key={option}>
++                  <label className="checkboxLabel">
++                    <input
++                      checked={notifications[option]}
++                      className="checkboxInput"
++                      onChange={() => toggleNotification(option)}
++                      type="checkbox"
++                    />
++                    <span>{option}</span>
++                  </label>
++                </div>
++              ))}
++            </div>
++          </section>
++
++          <section className="settingsSection" aria-labelledby="defaultCarePlanTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="defaultCarePlanTitle">Default Care Plan</h2>
++            </header>
++
++            <div className="planGrid">
++              <label className="fieldGroup">
++                <span className="fieldLabel">Care plan</span>
++                <select
++                  className="textField"
++                  onChange={(event) => setCarePlan(event.target.value)}
++                  value={carePlan}
++                >
++                  <option>Basic</option>
++                  <option>Plus</option>
++                  <option>Premium</option>
++                </select>
++              </label>
++
++              <label className="fieldGroup">
++                <span className="fieldLabel">Daily activity goal (minutes)</span>
++                <input
++                  className="textField"
++                  min="0"
++                  onChange={(event) => setActivityGoal(event.target.value)}
++                  step="5"
++                  type="number"
++                  value={activityGoal}
++                />
++              </label>
++            </div>
++          </section>
++
++          <section className="settingsSection dangerSection" aria-labelledby="dangerZoneTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="dangerZoneTitle">Danger Zone</h2>
++            </header>
++
++            <p className="dangerText">
++              This clears every pet rock profile, saved check-in, and historical care record from Geode.
++            </p>
++            <button className="dangerButton" type="button">Delete all rocks and care history</button>
++          </section>
++
++          <div className="formActions">
++            <button className="saveButton" type="submit">Save Changes</button>
++          </div>
++        </form>
++      </div>
++    </main>
++  );
++}
+
+ succeeded in 451ms:
+codex
+The new screen linted cleanly on its own. I’m starting Vite now so the settings route can be opened directly.
+exec
+/bin/zsh -lc 'npm run dev -- --host 127.0.0.1' in /Users/shaun/Developer/Projects/geode/without-wpds
+diff --git a/without-wpds/src/screens/CareSettings.jsx b/without-wpds/src/screens/CareSettings.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..18a8f6c59bcb90a546b31aefe2cbbcb07a2b983d
+--- /dev/null
++++ b/without-wpds/src/screens/CareSettings.jsx
+@@ -0,0 +1,465 @@
++import { useState } from 'react';
++
++const initialMeals = {
++  morning: { label: 'Morning', enabled: true, time: '08:00' },
++  afternoon: { label: 'Afternoon', enabled: true, time: '13:00' },
++  evening: { label: 'Evening', enabled: false, time: '19:00' },
++};
++
++const notificationOptions = [
++  'Mood drops below threshold',
++  'Missed check-in',
++  'Weekly summary',
++  'Vet reminders',
++];
++
++export default function CareSettings() {
++  const [meals, setMeals] = useState(initialMeals);
++  const [notifications, setNotifications] = useState({
++    'Mood drops below threshold': true,
++    'Missed check-in': true,
++    'Weekly summary': false,
++    'Vet reminders': true,
++  });
++  const [carePlan, setCarePlan] = useState('Plus');
++  const [activityGoal, setActivityGoal] = useState(30);
++
++  const updateMeal = (mealKey, changes) => {
++    setMeals((currentMeals) => ({
++      ...currentMeals,
++      [mealKey]: {
++        ...currentMeals[mealKey],
++        ...changes,
++      },
++    }));
++  };
++
++  const toggleNotification = (label) => {
++    setNotifications((currentNotifications) => ({
++      ...currentNotifications,
++      [label]: !currentNotifications[label],
++    }));
++  };
++
++  return (
++    <main className="careSettingsScreen">
++      <style>{`
++        .careSettingsScreen {
++          min-height: calc(100vh - 49px);
++          background:
++            radial-gradient(circle at 8% 0%, rgba(142, 169, 141, 0.3), transparent 28rem),
++            radial-gradient(circle at 92% 12%, rgba(193, 133, 104, 0.2), transparent 24rem),
++            linear-gradient(135deg, #f7f3e9 0%, #eef4ef 48%, #e8eef2 100%);
++          color: #24302a;
++          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
++          padding: 40px clamp(18px, 4vw, 56px);
++        }
++
++        .settingsShell {
++          max-width: 920px;
++          margin: 0 auto;
++        }
++
++        .settingsHeader {
++          margin-bottom: 28px;
++        }
++
++        .settingsEyebrow {
++          margin: 0 0 8px;
++          color: #637466;
++          font-size: 12px;
++          font-weight: 850;
++          letter-spacing: 0;
++          text-transform: uppercase;
++        }
++
++        .settingsTitle {
++          margin: 0;
++          color: #1f2b24;
++          font-size: clamp(34px, 5vw, 54px);
++          line-height: 1;
++          letter-spacing: 0;
++        }
++
++        .settingsForm {
++          display: grid;
++          gap: 16px;
++        }
++
++        .settingsSection {
++          border: 1px solid rgba(56, 75, 63, 0.16);
++          border-radius: 8px;
++          background: rgba(255, 252, 245, 0.84);
++          box-shadow: 0 22px 60px rgba(56, 75, 63, 0.1);
++          padding: 24px;
++        }
++
++        .sectionHeader {
++          border-bottom: 1px solid rgba(56, 75, 63, 0.12);
++          margin: 0 0 18px;
++          padding-bottom: 14px;
++        }
++
++        .sectionTitle {
++          margin: 0;
++          color: #253029;
++          font-size: 21px;
++          line-height: 1.2;
++          letter-spacing: 0;
++        }
++
++        .fieldStack {
++          display: grid;
++          gap: 14px;
++        }
++
++        .feedingRow,
++        .checkboxRow,
++        .planGrid {
++          align-items: center;
++        }
++
++        .feedingRow {
++          display: grid;
++          grid-template-columns: minmax(180px, 1fr) minmax(126px, 160px);
++          gap: 16px;
++          min-height: 48px;
++        }
++
++        .toggleLabel,
++        .checkboxLabel,
++        .fieldLabel {
++          color: #2b372f;
++          font-size: 15px;
++          font-weight: 800;
++          letter-spacing: 0;
++        }
++
++        .toggleLabel,
++        .checkboxLabel {
++          align-items: center;
++          cursor: pointer;
++          display: inline-flex;
++          gap: 12px;
++        }
++
++        .toggleInput {
++          position: absolute;
++          opacity: 0;
++          pointer-events: none;
++        }
++
++        .toggleTrack {
++          align-items: center;
++          background: #d6ded6;
++          border: 1px solid rgba(37, 48, 41, 0.18);
++          border-radius: 999px;
++          box-sizing: border-box;
++          display: inline-flex;
++          flex: 0 0 auto;
++          height: 30px;
++          padding: 3px;
++          transition: background 160ms ease, border-color 160ms ease;
++          width: 54px;
++        }
++
++        .toggleKnob {
++          background: #ffffff;
++          border-radius: 999px;
++          box-shadow: 0 2px 8px rgba(37, 48, 41, 0.22);
++          display: block;
++          height: 22px;
++          transform: translateX(0);
++          transition: transform 160ms ease;
++          width: 22px;
++        }
++
++        .toggleInput:checked + .toggleTrack {
++          background: #4f7f78;
++          border-color: #4f7f78;
++        }
++
++        .toggleInput:checked + .toggleTrack .toggleKnob {
++          transform: translateX(24px);
++        }
++
++        .toggleInput:focus-visible + .toggleTrack,
++        .checkboxInput:focus-visible,
++        .textField:focus,
++        .saveButton:focus-visible,
++        .dangerButton:focus-visible {
++          outline: 3px solid rgba(61, 102, 80, 0.32);
++          outline-offset: 3px;
++        }
++
++        .timeField,
++        .textField {
++          border: 1px solid rgba(56, 75, 63, 0.24);
++          border-radius: 8px;
++          box-sizing: border-box;
++          color: #24302a;
++          font: inherit;
++          font-weight: 750;
++          min-height: 42px;
++          padding: 9px 11px;
++          width: 100%;
++        }
++
++        .timeField {
++          background: #fffdf8;
++        }
++
++        .timePlaceholder {
++          color: #6a756d;
++          font-size: 14px;
++          font-weight: 750;
++          justify-self: start;
++        }
++
++        .checkboxRow {
++          display: flex;
++          min-height: 34px;
++        }
++
++        .checkboxInput {
++          accent-color: #4f7f78;
++          height: 18px;
++          margin: 0;
++          width: 18px;
++        }
++
++        .planGrid {
++          display: grid;
++          grid-template-columns: repeat(2, minmax(0, 1fr));
++          gap: 18px;
++        }
++
++        .fieldGroup {
++          display: grid;
++          gap: 8px;
++        }
++
++        .textField {
++          background: #fffdf8;
++        }
++
++        .dangerSection {
++          background: #fff7f5;
++          border-color: rgba(140, 46, 38, 0.28);
++          box-shadow: 0 22px 60px rgba(96, 38, 34, 0.1);
++        }
++
++        .dangerSection .sectionHeader {
++          border-bottom-color: rgba(140, 46, 38, 0.16);
++        }
++
++        .dangerSection .sectionTitle {
++          color: #7b2d29;
++        }
++
++        .dangerText {
++          color: #6e4742;
++          font-size: 14px;
++          line-height: 1.45;
++          margin: 0 0 16px;
++          max-width: 620px;
++        }
++
++        .dangerButton,
++        .saveButton {
++          border: 0;
++          border-radius: 8px;
++          cursor: pointer;
++          font: inherit;
++          font-weight: 850;
++          letter-spacing: 0;
++          min-height: 44px;
++          transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
++        }
++
++        .dangerButton {
++          background: #9b2f2a;
++          box-shadow: 0 12px 28px rgba(155, 47, 42, 0.22);
++          color: #fff8f4;
++          padding: 12px 16px;
++        }
++
++        .dangerButton:hover,
++        .saveButton:hover {
++          transform: translateY(-1px);
++        }
++
++        .dangerButton:hover {
++          background: #862722;
++        }
++
++        .formActions {
++          display: flex;
++          justify-content: flex-end;
++          padding-top: 4px;
++        }
++
++        .saveButton {
++          background: #263f32;
++          box-shadow: 0 14px 30px rgba(38, 63, 50, 0.22);
++          color: #fffaf1;
++          padding: 13px 20px;
++        }
++
++        .saveButton:hover {
++          background: #1f3529;
++        }
++
++        @media (max-width: 720px) {
++          .careSettingsScreen {
++            padding: 28px 14px;
++          }
++
++          .settingsSection {
++            padding: 20px 16px;
++          }
++
++          .feedingRow,
++          .planGrid {
++            grid-template-columns: 1fr;
++          }
++
++          .feedingRow {
++            gap: 8px;
++          }
++
++          .timeField,
++          .timePlaceholder {
++            margin-left: 66px;
++            width: calc(100% - 66px);
++          }
++
++          .formActions {
++            justify-content: stretch;
++          }
++
++          .saveButton,
++          .dangerButton {
++            width: 100%;
++          }
++        }
++      `}</style>
++
++      <div className="settingsShell">
++        <header className="settingsHeader">
++          <p className="settingsEyebrow">Geode Care</p>
++          <h1 className="settingsTitle">Care Settings</h1>
++        </header>
++
++        <form className="settingsForm" onSubmit={(event) => event.preventDefault()}>
++          <section className="settingsSection" aria-labelledby="feedingScheduleTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="feedingScheduleTitle">Feeding Schedule</h2>
++            </header>
++
++            <div className="fieldStack">
++              {Object.entries(meals).map(([mealKey, meal]) => (
++                <div className="feedingRow" key={mealKey}>
++                  <label className="toggleLabel">
++                    <input
++                      checked={meal.enabled}
++                      className="toggleInput"
++                      onChange={(event) => updateMeal(mealKey, { enabled: event.target.checked })}
++                      type="checkbox"
++                    />
++                    <span className="toggleTrack" aria-hidden="true">
++                      <span className="toggleKnob" />
++                    </span>
++                    <span>{meal.label}</span>
++                  </label>
++
++                  {meal.enabled ? (
++                    <input
++                      aria-label={`${meal.label} feeding time`}
++                      className="timeField"
++                      onChange={(event) => updateMeal(mealKey, { time: event.target.value })}
++                      type="time"
++                      value={meal.time}
++                    />
++                  ) : (
++                    <span className="timePlaceholder">Paused</span>
++                  )}
++                </div>
++              ))}
++            </div>
++          </section>
++
++          <section className="settingsSection" aria-labelledby="notificationsTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="notificationsTitle">Notifications</h2>
++            </header>
++
++            <div className="fieldStack">
++              {notificationOptions.map((option) => (
++                <div className="checkboxRow" key={option}>
++                  <label className="checkboxLabel">
++                    <input
++                      checked={notifications[option]}
++                      className="checkboxInput"
++                      onChange={() => toggleNotification(option)}
++                      type="checkbox"
++                    />
++                    <span>{option}</span>
++                  </label>
++                </div>
++              ))}
++            </div>
++          </section>
++
++          <section className="settingsSection" aria-labelledby="defaultCarePlanTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="defaultCarePlanTitle">Default Care Plan</h2>
++            </header>
++
++            <div className="planGrid">
++              <label className="fieldGroup">
++                <span className="fieldLabel">Care plan</span>
++                <select
++                  className="textField"
++                  onChange={(event) => setCarePlan(event.target.value)}
++                  value={carePlan}
++                >
++                  <option>Basic</option>
++                  <option>Plus</option>
++                  <option>Premium</option>
++                </select>
++              </label>
++
++              <label className="fieldGroup">
++                <span className="fieldLabel">Daily activity goal (minutes)</span>
++                <input
++                  className="textField"
++                  min="0"
++                  onChange={(event) => setActivityGoal(event.target.value)}
++                  step="5"
++                  type="number"
++                  value={activityGoal}
++                />
++              </label>
++            </div>
++          </section>
++
++          <section className="settingsSection dangerSection" aria-labelledby="dangerZoneTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="dangerZoneTitle">Danger Zone</h2>
++            </header>
++
++            <p className="dangerText">
++              This clears every pet rock profile, saved check-in, and historical care record from Geode.
++            </p>
++            <button className="dangerButton" type="button">Delete all rocks and care history</button>
++          </section>
++
++          <div className="formActions">
++            <button className="saveButton" type="submit">Save Changes</button>
++          </div>
++        </form>
++      </div>
++    </main>
++  );
++}
+
+ exited 1 in 140ms:
+error when starting dev server:
+Error: listen EPERM: operation not permitted 127.0.0.1:5173
+    at Server.setupListenHandle [as _listen2] (node:net:1926:21)
+    at listenInCluster (node:net:2005:12)
+    at node:net:2214:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+  code: 'EPERM',
+  errno: -1,
+  syscall: 'listen',
+  address: '127.0.0.1',
+  port: 5173
+}
+[1G[0K⠙[1G[0K
+codex
+Vite could not bind to `127.0.0.1:5173` in this sandbox (`EPERM`). The build passed, so I’m doing one final file/status check and then I’ll summarize the exact outcome.
+exec
+/bin/zsh -lc "nl -ba src/screens/CareSettings.jsx | sed -n '1,260p'" in /Users/shaun/Developer/Projects/geode/without-wpds
+ succeeded in 0ms:
+     1	import { useState } from 'react';
+     2	
+     3	const initialMeals = {
+     4	  morning: { label: 'Morning', enabled: true, time: '08:00' },
+     5	  afternoon: { label: 'Afternoon', enabled: true, time: '13:00' },
+     6	  evening: { label: 'Evening', enabled: false, time: '19:00' },
+     7	};
+     8	
+     9	const notificationOptions = [
+    10	  'Mood drops below threshold',
+    11	  'Missed check-in',
+    12	  'Weekly summary',
+    13	  'Vet reminders',
+    14	];
+    15	
+    16	export default function CareSettings() {
+    17	  const [meals, setMeals] = useState(initialMeals);
+    18	  const [notifications, setNotifications] = useState({
+    19	    'Mood drops below threshold': true,
+    20	    'Missed check-in': true,
+    21	    'Weekly summary': false,
+    22	    'Vet reminders': true,
+    23	  });
+    24	  const [carePlan, setCarePlan] = useState('Plus');
+    25	  const [activityGoal, setActivityGoal] = useState(30);
+    26	
+    27	  const updateMeal = (mealKey, changes) => {
+    28	    setMeals((currentMeals) => ({
+    29	      ...currentMeals,
+    30	      [mealKey]: {
+    31	        ...currentMeals[mealKey],
+    32	        ...changes,
+    33	      },
+    34	    }));
+    35	  };
+    36	
+    37	  const toggleNotification = (label) => {
+    38	    setNotifications((currentNotifications) => ({
+    39	      ...currentNotifications,
+    40	      [label]: !currentNotifications[label],
+    41	    }));
+    42	  };
+    43	
+    44	  return (
+    45	    <main className="careSettingsScreen">
+    46	      <style>{`
+    47	        .careSettingsScreen {
+    48	          min-height: calc(100vh - 49px);
+    49	          background:
+    50	            radial-gradient(circle at 8% 0%, rgba(142, 169, 141, 0.3), transparent 28rem),
+    51	            radial-gradient(circle at 92% 12%, rgba(193, 133, 104, 0.2), transparent 24rem),
+    52	            linear-gradient(135deg, #f7f3e9 0%, #eef4ef 48%, #e8eef2 100%);
+    53	          color: #24302a;
+    54	          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    55	          padding: 40px clamp(18px, 4vw, 56px);
+    56	        }
+    57	
+    58	        .settingsShell {
+    59	          max-width: 920px;
+    60	          margin: 0 auto;
+    61	        }
+    62	
+    63	        .settingsHeader {
+    64	          margin-bottom: 28px;
+    65	        }
+    66	
+    67	        .settingsEyebrow {
+    68	          margin: 0 0 8px;
+    69	          color: #637466;
+    70	          font-size: 12px;
+    71	          font-weight: 850;
+    72	          letter-spacing: 0;
+    73	          text-transform: uppercase;
+    74	        }
+    75	
+    76	        .settingsTitle {
+    77	          margin: 0;
+    78	          color: #1f2b24;
+    79	          font-size: clamp(34px, 5vw, 54px);
+    80	          line-height: 1;
+    81	          letter-spacing: 0;
+    82	        }
+    83	
+    84	        .settingsForm {
+    85	          display: grid;
+    86	          gap: 16px;
+    87	        }
+    88	
+    89	        .settingsSection {
+    90	          border: 1px solid rgba(56, 75, 63, 0.16);
+    91	          border-radius: 8px;
+    92	          background: rgba(255, 252, 245, 0.84);
+    93	          box-shadow: 0 22px 60px rgba(56, 75, 63, 0.1);
+    94	          padding: 24px;
+    95	        }
+    96	
+    97	        .sectionHeader {
+    98	          border-bottom: 1px solid rgba(56, 75, 63, 0.12);
+    99	          margin: 0 0 18px;
+   100	          padding-bottom: 14px;
+   101	        }
+   102	
+   103	        .sectionTitle {
+   104	          margin: 0;
+   105	          color: #253029;
+   106	          font-size: 21px;
+   107	          line-height: 1.2;
+   108	          letter-spacing: 0;
+   109	        }
+   110	
+   111	        .fieldStack {
+   112	          display: grid;
+   113	          gap: 14px;
+   114	        }
+   115	
+   116	        .feedingRow,
+   117	        .checkboxRow,
+   118	        .planGrid {
+   119	          align-items: center;
+   120	        }
+   121	
+   122	        .feedingRow {
+   123	          display: grid;
+   124	          grid-template-columns: minmax(180px, 1fr) minmax(126px, 160px);
+   125	          gap: 16px;
+   126	          min-height: 48px;
+   127	        }
+   128	
+   129	        .toggleLabel,
+   130	        .checkboxLabel,
+   131	        .fieldLabel {
+   132	          color: #2b372f;
+   133	          font-size: 15px;
+   134	          font-weight: 800;
+   135	          letter-spacing: 0;
+   136	        }
+   137	
+   138	        .toggleLabel,
+   139	        .checkboxLabel {
+   140	          align-items: center;
+   141	          cursor: pointer;
+   142	          display: inline-flex;
+   143	          gap: 12px;
+   144	        }
+   145	
+   146	        .toggleInput {
+   147	          position: absolute;
+   148	          opacity: 0;
+   149	          pointer-events: none;
+   150	        }
+   151	
+   152	        .toggleTrack {
+   153	          align-items: center;
+   154	          background: #d6ded6;
+   155	          border: 1px solid rgba(37, 48, 41, 0.18);
+   156	          border-radius: 999px;
+   157	          box-sizing: border-box;
+   158	          display: inline-flex;
+   159	          flex: 0 0 auto;
+   160	          height: 30px;
+   161	          padding: 3px;
+   162	          transition: background 160ms ease, border-color 160ms ease;
+   163	          width: 54px;
+   164	        }
+   165	
+   166	        .toggleKnob {
+   167	          background: #ffffff;
+   168	          border-radius: 999px;
+   169	          box-shadow: 0 2px 8px rgba(37, 48, 41, 0.22);
+   170	          display: block;
+   171	          height: 22px;
+   172	          transform: translateX(0);
+   173	          transition: transform 160ms ease;
+   174	          width: 22px;
+   175	        }
+   176	
+   177	        .toggleInput:checked + .toggleTrack {
+   178	          background: #4f7f78;
+   179	          border-color: #4f7f78;
+   180	        }
+   181	
+   182	        .toggleInput:checked + .toggleTrack .toggleKnob {
+   183	          transform: translateX(24px);
+   184	        }
+   185	
+   186	        .toggleInput:focus-visible + .toggleTrack,
+   187	        .checkboxInput:focus-visible,
+   188	        .textField:focus,
+   189	        .saveButton:focus-visible,
+   190	        .dangerButton:focus-visible {
+   191	          outline: 3px solid rgba(61, 102, 80, 0.32);
+   192	          outline-offset: 3px;
+   193	        }
+   194	
+   195	        .timeField,
+   196	        .textField {
+   197	          border: 1px solid rgba(56, 75, 63, 0.24);
+   198	          border-radius: 8px;
+   199	          box-sizing: border-box;
+   200	          color: #24302a;
+   201	          font: inherit;
+   202	          font-weight: 750;
+   203	          min-height: 42px;
+   204	          padding: 9px 11px;
+   205	          width: 100%;
+   206	        }
+   207	
+   208	        .timeField {
+   209	          background: #fffdf8;
+   210	        }
+   211	
+   212	        .timePlaceholder {
+   213	          color: #6a756d;
+   214	          font-size: 14px;
+   215	          font-weight: 750;
+   216	          justify-self: start;
+   217	        }
+   218	
+   219	        .checkboxRow {
+   220	          display: flex;
+   221	          min-height: 34px;
+   222	        }
+   223	
+   224	        .checkboxInput {
+   225	          accent-color: #4f7f78;
+   226	          height: 18px;
+   227	          margin: 0;
+   228	          width: 18px;
+   229	        }
+   230	
+   231	        .planGrid {
+   232	          display: grid;
+   233	          grid-template-columns: repeat(2, minmax(0, 1fr));
+   234	          gap: 18px;
+   235	        }
+   236	
+   237	        .fieldGroup {
+   238	          display: grid;
+   239	          gap: 8px;
+   240	        }
+   241	
+   242	        .textField {
+   243	          background: #fffdf8;
+   244	        }
+   245	
+   246	        .dangerSection {
+   247	          background: #fff7f5;
+   248	          border-color: rgba(140, 46, 38, 0.28);
+   249	          box-shadow: 0 22px 60px rgba(96, 38, 34, 0.1);
+   250	        }
+   251	
+   252	        .dangerSection .sectionHeader {
+   253	          border-bottom-color: rgba(140, 46, 38, 0.16);
+   254	        }
+   255	
+   256	        .dangerSection .sectionTitle {
+   257	          color: #7b2d29;
+   258	        }
+   259	
+   260	        .dangerText {
+
+exec
+/bin/zsh -lc 'git status --short' in /Users/shaun/Developer/Projects/geode/without-wpds
+ succeeded in 0ms:
+ D ../transcripts/with-wpds/01-rock-roster.txt
+ M .codex/config.toml
+?? ../transcripts/without-wpds/03-care-settings.txt
+?? src/screens/CareSettings.jsx
+
+diff --git a/without-wpds/src/screens/CareSettings.jsx b/without-wpds/src/screens/CareSettings.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..18a8f6c59bcb90a546b31aefe2cbbcb07a2b983d
+--- /dev/null
++++ b/without-wpds/src/screens/CareSettings.jsx
+@@ -0,0 +1,465 @@
++import { useState } from 'react';
++
++const initialMeals = {
++  morning: { label: 'Morning', enabled: true, time: '08:00' },
++  afternoon: { label: 'Afternoon', enabled: true, time: '13:00' },
++  evening: { label: 'Evening', enabled: false, time: '19:00' },
++};
++
++const notificationOptions = [
++  'Mood drops below threshold',
++  'Missed check-in',
++  'Weekly summary',
++  'Vet reminders',
++];
++
++export default function CareSettings() {
++  const [meals, setMeals] = useState(initialMeals);
++  const [notifications, setNotifications] = useState({
++    'Mood drops below threshold': true,
++    'Missed check-in': true,
++    'Weekly summary': false,
++    'Vet reminders': true,
++  });
++  const [carePlan, setCarePlan] = useState('Plus');
++  const [activityGoal, setActivityGoal] = useState(30);
++
++  const updateMeal = (mealKey, changes) => {
++    setMeals((currentMeals) => ({
++      ...currentMeals,
++      [mealKey]: {
++        ...currentMeals[mealKey],
++        ...changes,
++      },
++    }));
++  };
++
++  const toggleNotification = (label) => {
++    setNotifications((currentNotifications) => ({
++      ...currentNotifications,
++      [label]: !currentNotifications[label],
++    }));
++  };
++
++  return (
++    <main className="careSettingsScreen">
++      <style>{`
++        .careSettingsScreen {
++          min-height: calc(100vh - 49px);
++          background:
++            radial-gradient(circle at 8% 0%, rgba(142, 169, 141, 0.3), transparent 28rem),
++            radial-gradient(circle at 92% 12%, rgba(193, 133, 104, 0.2), transparent 24rem),
++            linear-gradient(135deg, #f7f3e9 0%, #eef4ef 48%, #e8eef2 100%);
++          color: #24302a;
++          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
++          padding: 40px clamp(18px, 4vw, 56px);
++        }
++
++        .settingsShell {
++          max-width: 920px;
++          margin: 0 auto;
++        }
++
++        .settingsHeader {
++          margin-bottom: 28px;
++        }
++
++        .settingsEyebrow {
++          margin: 0 0 8px;
++          color: #637466;
++          font-size: 12px;
++          font-weight: 850;
++          letter-spacing: 0;
++          text-transform: uppercase;
++        }
++
++        .settingsTitle {
++          margin: 0;
++          color: #1f2b24;
++          font-size: clamp(34px, 5vw, 54px);
++          line-height: 1;
++          letter-spacing: 0;
++        }
++
++        .settingsForm {
++          display: grid;
++          gap: 16px;
++        }
++
++        .settingsSection {
++          border: 1px solid rgba(56, 75, 63, 0.16);
++          border-radius: 8px;
++          background: rgba(255, 252, 245, 0.84);
++          box-shadow: 0 22px 60px rgba(56, 75, 63, 0.1);
++          padding: 24px;
++        }
++
++        .sectionHeader {
++          border-bottom: 1px solid rgba(56, 75, 63, 0.12);
++          margin: 0 0 18px;
++          padding-bottom: 14px;
++        }
++
++        .sectionTitle {
++          margin: 0;
++          color: #253029;
++          font-size: 21px;
++          line-height: 1.2;
++          letter-spacing: 0;
++        }
++
++        .fieldStack {
++          display: grid;
++          gap: 14px;
++        }
++
++        .feedingRow,
++        .checkboxRow,
++        .planGrid {
++          align-items: center;
++        }
++
++        .feedingRow {
++          display: grid;
++          grid-template-columns: minmax(180px, 1fr) minmax(126px, 160px);
++          gap: 16px;
++          min-height: 48px;
++        }
++
++        .toggleLabel,
++        .checkboxLabel,
++        .fieldLabel {
++          color: #2b372f;
++          font-size: 15px;
++          font-weight: 800;
++          letter-spacing: 0;
++        }
++
++        .toggleLabel,
++        .checkboxLabel {
++          align-items: center;
++          cursor: pointer;
++          display: inline-flex;
++          gap: 12px;
++        }
++
++        .toggleInput {
++          position: absolute;
++          opacity: 0;
++          pointer-events: none;
++        }
++
++        .toggleTrack {
++          align-items: center;
++          background: #d6ded6;
++          border: 1px solid rgba(37, 48, 41, 0.18);
++          border-radius: 999px;
++          box-sizing: border-box;
++          display: inline-flex;
++          flex: 0 0 auto;
++          height: 30px;
++          padding: 3px;
++          transition: background 160ms ease, border-color 160ms ease;
++          width: 54px;
++        }
++
++        .toggleKnob {
++          background: #ffffff;
++          border-radius: 999px;
++          box-shadow: 0 2px 8px rgba(37, 48, 41, 0.22);
++          display: block;
++          height: 22px;
++          transform: translateX(0);
++          transition: transform 160ms ease;
++          width: 22px;
++        }
++
++        .toggleInput:checked + .toggleTrack {
++          background: #4f7f78;
++          border-color: #4f7f78;
++        }
++
++        .toggleInput:checked + .toggleTrack .toggleKnob {
++          transform: translateX(24px);
++        }
++
++        .toggleInput:focus-visible + .toggleTrack,
++        .checkboxInput:focus-visible,
++        .textField:focus,
++        .saveButton:focus-visible,
++        .dangerButton:focus-visible {
++          outline: 3px solid rgba(61, 102, 80, 0.32);
++          outline-offset: 3px;
++        }
++
++        .timeField,
++        .textField {
++          border: 1px solid rgba(56, 75, 63, 0.24);
++          border-radius: 8px;
++          box-sizing: border-box;
++          color: #24302a;
++          font: inherit;
++          font-weight: 750;
++          min-height: 42px;
++          padding: 9px 11px;
++          width: 100%;
++        }
++
++        .timeField {
++          background: #fffdf8;
++        }
++
++        .timePlaceholder {
++          color: #6a756d;
++          font-size: 14px;
++          font-weight: 750;
++          justify-self: start;
++        }
++
++        .checkboxRow {
++          display: flex;
++          min-height: 34px;
++        }
++
++        .checkboxInput {
++          accent-color: #4f7f78;
++          height: 18px;
++          margin: 0;
++          width: 18px;
++        }
++
++        .planGrid {
++          display: grid;
++          grid-template-columns: repeat(2, minmax(0, 1fr));
++          gap: 18px;
++        }
++
++        .fieldGroup {
++          display: grid;
++          gap: 8px;
++        }
++
++        .textField {
++          background: #fffdf8;
++        }
++
++        .dangerSection {
++          background: #fff7f5;
++          border-color: rgba(140, 46, 38, 0.28);
++          box-shadow: 0 22px 60px rgba(96, 38, 34, 0.1);
++        }
++
++        .dangerSection .sectionHeader {
++          border-bottom-color: rgba(140, 46, 38, 0.16);
++        }
++
++        .dangerSection .sectionTitle {
++          color: #7b2d29;
++        }
++
++        .dangerText {
++          color: #6e4742;
++          font-size: 14px;
++          line-height: 1.45;
++          margin: 0 0 16px;
++          max-width: 620px;
++        }
++
++        .dangerButton,
++        .saveButton {
++          border: 0;
++          border-radius: 8px;
++          cursor: pointer;
++          font: inherit;
++          font-weight: 850;
++          letter-spacing: 0;
++          min-height: 44px;
++          transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
++        }
++
++        .dangerButton {
++          background: #9b2f2a;
++          box-shadow: 0 12px 28px rgba(155, 47, 42, 0.22);
++          color: #fff8f4;
++          padding: 12px 16px;
++        }
++
++        .dangerButton:hover,
++        .saveButton:hover {
++          transform: translateY(-1px);
++        }
++
++        .dangerButton:hover {
++          background: #862722;
++        }
++
++        .formActions {
++          display: flex;
++          justify-content: flex-end;
++          padding-top: 4px;
++        }
++
++        .saveButton {
++          background: #263f32;
++          box-shadow: 0 14px 30px rgba(38, 63, 50, 0.22);
++          color: #fffaf1;
++          padding: 13px 20px;
++        }
++
++        .saveButton:hover {
++          background: #1f3529;
++        }
++
++        @media (max-width: 720px) {
++          .careSettingsScreen {
++            padding: 28px 14px;
++          }
++
++          .settingsSection {
++            padding: 20px 16px;
++          }
++
++          .feedingRow,
++          .planGrid {
++            grid-template-columns: 1fr;
++          }
++
++          .feedingRow {
++            gap: 8px;
++          }
++
++          .timeField,
++          .timePlaceholder {
++            margin-left: 66px;
++            width: calc(100% - 66px);
++          }
++
++          .formActions {
++            justify-content: stretch;
++          }
++
++          .saveButton,
++          .dangerButton {
++            width: 100%;
++          }
++        }
++      `}</style>
++
++      <div className="settingsShell">
++        <header className="settingsHeader">
++          <p className="settingsEyebrow">Geode Care</p>
++          <h1 className="settingsTitle">Care Settings</h1>
++        </header>
++
++        <form className="settingsForm" onSubmit={(event) => event.preventDefault()}>
++          <section className="settingsSection" aria-labelledby="feedingScheduleTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="feedingScheduleTitle">Feeding Schedule</h2>
++            </header>
++
++            <div className="fieldStack">
++              {Object.entries(meals).map(([mealKey, meal]) => (
++                <div className="feedingRow" key={mealKey}>
++                  <label className="toggleLabel">
++                    <input
++                      checked={meal.enabled}
++                      className="toggleInput"
++                      onChange={(event) => updateMeal(mealKey, { enabled: event.target.checked })}
++                      type="checkbox"
++                    />
++                    <span className="toggleTrack" aria-hidden="true">
++                      <span className="toggleKnob" />
++                    </span>
++                    <span>{meal.label}</span>
++                  </label>
++
++                  {meal.enabled ? (
++                    <input
++                      aria-label={`${meal.label} feeding time`}
++                      className="timeField"
++                      onChange={(event) => updateMeal(mealKey, { time: event.target.value })}
++                      type="time"
++                      value={meal.time}
++                    />
++                  ) : (
++                    <span className="timePlaceholder">Paused</span>
++                  )}
++                </div>
++              ))}
++            </div>
++          </section>
++
++          <section className="settingsSection" aria-labelledby="notificationsTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="notificationsTitle">Notifications</h2>
++            </header>
++
++            <div className="fieldStack">
++              {notificationOptions.map((option) => (
++                <div className="checkboxRow" key={option}>
++                  <label className="checkboxLabel">
++                    <input
++                      checked={notifications[option]}
++                      className="checkboxInput"
++                      onChange={() => toggleNotification(option)}
++                      type="checkbox"
++                    />
++                    <span>{option}</span>
++                  </label>
++                </div>
++              ))}
++            </div>
++          </section>
++
++          <section className="settingsSection" aria-labelledby="defaultCarePlanTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="defaultCarePlanTitle">Default Care Plan</h2>
++            </header>
++
++            <div className="planGrid">
++              <label className="fieldGroup">
++                <span className="fieldLabel">Care plan</span>
++                <select
++                  className="textField"
++                  onChange={(event) => setCarePlan(event.target.value)}
++                  value={carePlan}
++                >
++                  <option>Basic</option>
++                  <option>Plus</option>
++                  <option>Premium</option>
++                </select>
++              </label>
++
++              <label className="fieldGroup">
++                <span className="fieldLabel">Daily activity goal (minutes)</span>
++                <input
++                  className="textField"
++                  min="0"
++                  onChange={(event) => setActivityGoal(event.target.value)}
++                  step="5"
++                  type="number"
++                  value={activityGoal}
++                />
++              </label>
++            </div>
++          </section>
++
++          <section className="settingsSection dangerSection" aria-labelledby="dangerZoneTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="dangerZoneTitle">Danger Zone</h2>
++            </header>
++
++            <p className="dangerText">
++              This clears every pet rock profile, saved check-in, and historical care record from Geode.
++            </p>
++            <button className="dangerButton" type="button">Delete all rocks and care history</button>
++          </section>
++
++          <div className="formActions">
++            <button className="saveButton" type="submit">Save Changes</button>
++          </div>
++        </form>
++      </div>
++    </main>
++  );
++}
+
+codex
+Implemented [CareSettings.jsx](/Users/shaun/Developer/Projects/geode/without-wpds/src/screens/CareSettings.jsx:1).
+
+What changed:
+- Added the full Care Settings screen with four sections in order.
+- Added local state for feeding toggles/times, notification checkboxes, care plan, and activity goal.
+- Styled it self-contained with inline CSS and no UI libraries/icons.
+- Danger Zone is visually distinct with red treatment and destructive button.
+- Save button prevents default submit, as requested.
+
+Validation:
+- `npm run build` passed.
+- `npx eslint src/screens/CareSettings.jsx` passed.
+- `npm run lint` fails outside this change because it scans `.codex` plugin cache files with existing lint errors.
+- Dev server could not start in this sandbox: `listen EPERM 127.0.0.1:5173`.
+diff --git a/without-wpds/src/screens/CareSettings.jsx b/without-wpds/src/screens/CareSettings.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..18a8f6c59bcb90a546b31aefe2cbbcb07a2b983d
+--- /dev/null
++++ b/without-wpds/src/screens/CareSettings.jsx
+@@ -0,0 +1,465 @@
++import { useState } from 'react';
++
++const initialMeals = {
++  morning: { label: 'Morning', enabled: true, time: '08:00' },
++  afternoon: { label: 'Afternoon', enabled: true, time: '13:00' },
++  evening: { label: 'Evening', enabled: false, time: '19:00' },
++};
++
++const notificationOptions = [
++  'Mood drops below threshold',
++  'Missed check-in',
++  'Weekly summary',
++  'Vet reminders',
++];
++
++export default function CareSettings() {
++  const [meals, setMeals] = useState(initialMeals);
++  const [notifications, setNotifications] = useState({
++    'Mood drops below threshold': true,
++    'Missed check-in': true,
++    'Weekly summary': false,
++    'Vet reminders': true,
++  });
++  const [carePlan, setCarePlan] = useState('Plus');
++  const [activityGoal, setActivityGoal] = useState(30);
++
++  const updateMeal = (mealKey, changes) => {
++    setMeals((currentMeals) => ({
++      ...currentMeals,
++      [mealKey]: {
++        ...currentMeals[mealKey],
++        ...changes,
++      },
++    }));
++  };
++
++  const toggleNotification = (label) => {
++    setNotifications((currentNotifications) => ({
++      ...currentNotifications,
++      [label]: !currentNotifications[label],
++    }));
++  };
++
++  return (
++    <main className="careSettingsScreen">
++      <style>{`
++        .careSettingsScreen {
++          min-height: calc(100vh - 49px);
++          background:
++            radial-gradient(circle at 8% 0%, rgba(142, 169, 141, 0.3), transparent 28rem),
++            radial-gradient(circle at 92% 12%, rgba(193, 133, 104, 0.2), transparent 24rem),
++            linear-gradient(135deg, #f7f3e9 0%, #eef4ef 48%, #e8eef2 100%);
++          color: #24302a;
++          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
++          padding: 40px clamp(18px, 4vw, 56px);
++        }
++
++        .settingsShell {
++          max-width: 920px;
++          margin: 0 auto;
++        }
++
++        .settingsHeader {
++          margin-bottom: 28px;
++        }
++
++        .settingsEyebrow {
++          margin: 0 0 8px;
++          color: #637466;
++          font-size: 12px;
++          font-weight: 850;
++          letter-spacing: 0;
++          text-transform: uppercase;
++        }
++
++        .settingsTitle {
++          margin: 0;
++          color: #1f2b24;
++          font-size: clamp(34px, 5vw, 54px);
++          line-height: 1;
++          letter-spacing: 0;
++        }
++
++        .settingsForm {
++          display: grid;
++          gap: 16px;
++        }
++
++        .settingsSection {
++          border: 1px solid rgba(56, 75, 63, 0.16);
++          border-radius: 8px;
++          background: rgba(255, 252, 245, 0.84);
++          box-shadow: 0 22px 60px rgba(56, 75, 63, 0.1);
++          padding: 24px;
++        }
++
++        .sectionHeader {
++          border-bottom: 1px solid rgba(56, 75, 63, 0.12);
++          margin: 0 0 18px;
++          padding-bottom: 14px;
++        }
++
++        .sectionTitle {
++          margin: 0;
++          color: #253029;
++          font-size: 21px;
++          line-height: 1.2;
++          letter-spacing: 0;
++        }
++
++        .fieldStack {
++          display: grid;
++          gap: 14px;
++        }
++
++        .feedingRow,
++        .checkboxRow,
++        .planGrid {
++          align-items: center;
++        }
++
++        .feedingRow {
++          display: grid;
++          grid-template-columns: minmax(180px, 1fr) minmax(126px, 160px);
++          gap: 16px;
++          min-height: 48px;
++        }
++
++        .toggleLabel,
++        .checkboxLabel,
++        .fieldLabel {
++          color: #2b372f;
++          font-size: 15px;
++          font-weight: 800;
++          letter-spacing: 0;
++        }
++
++        .toggleLabel,
++        .checkboxLabel {
++          align-items: center;
++          cursor: pointer;
++          display: inline-flex;
++          gap: 12px;
++        }
++
++        .toggleInput {
++          position: absolute;
++          opacity: 0;
++          pointer-events: none;
++        }
++
++        .toggleTrack {
++          align-items: center;
++          background: #d6ded6;
++          border: 1px solid rgba(37, 48, 41, 0.18);
++          border-radius: 999px;
++          box-sizing: border-box;
++          display: inline-flex;
++          flex: 0 0 auto;
++          height: 30px;
++          padding: 3px;
++          transition: background 160ms ease, border-color 160ms ease;
++          width: 54px;
++        }
++
++        .toggleKnob {
++          background: #ffffff;
++          border-radius: 999px;
++          box-shadow: 0 2px 8px rgba(37, 48, 41, 0.22);
++          display: block;
++          height: 22px;
++          transform: translateX(0);
++          transition: transform 160ms ease;
++          width: 22px;
++        }
++
++        .toggleInput:checked + .toggleTrack {
++          background: #4f7f78;
++          border-color: #4f7f78;
++        }
++
++        .toggleInput:checked + .toggleTrack .toggleKnob {
++          transform: translateX(24px);
++        }
++
++        .toggleInput:focus-visible + .toggleTrack,
++        .checkboxInput:focus-visible,
++        .textField:focus,
++        .saveButton:focus-visible,
++        .dangerButton:focus-visible {
++          outline: 3px solid rgba(61, 102, 80, 0.32);
++          outline-offset: 3px;
++        }
++
++        .timeField,
++        .textField {
++          border: 1px solid rgba(56, 75, 63, 0.24);
++          border-radius: 8px;
++          box-sizing: border-box;
++          color: #24302a;
++          font: inherit;
++          font-weight: 750;
++          min-height: 42px;
++          padding: 9px 11px;
++          width: 100%;
++        }
++
++        .timeField {
++          background: #fffdf8;
++        }
++
++        .timePlaceholder {
++          color: #6a756d;
++          font-size: 14px;
++          font-weight: 750;
++          justify-self: start;
++        }
++
++        .checkboxRow {
++          display: flex;
++          min-height: 34px;
++        }
++
++        .checkboxInput {
++          accent-color: #4f7f78;
++          height: 18px;
++          margin: 0;
++          width: 18px;
++        }
++
++        .planGrid {
++          display: grid;
++          grid-template-columns: repeat(2, minmax(0, 1fr));
++          gap: 18px;
++        }
++
++        .fieldGroup {
++          display: grid;
++          gap: 8px;
++        }
++
++        .textField {
++          background: #fffdf8;
++        }
++
++        .dangerSection {
++          background: #fff7f5;
++          border-color: rgba(140, 46, 38, 0.28);
++          box-shadow: 0 22px 60px rgba(96, 38, 34, 0.1);
++        }
++
++        .dangerSection .sectionHeader {
++          border-bottom-color: rgba(140, 46, 38, 0.16);
++        }
++
++        .dangerSection .sectionTitle {
++          color: #7b2d29;
++        }
++
++        .dangerText {
++          color: #6e4742;
++          font-size: 14px;
++          line-height: 1.45;
++          margin: 0 0 16px;
++          max-width: 620px;
++        }
++
++        .dangerButton,
++        .saveButton {
++          border: 0;
++          border-radius: 8px;
++          cursor: pointer;
++          font: inherit;
++          font-weight: 850;
++          letter-spacing: 0;
++          min-height: 44px;
++          transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
++        }
++
++        .dangerButton {
++          background: #9b2f2a;
++          box-shadow: 0 12px 28px rgba(155, 47, 42, 0.22);
++          color: #fff8f4;
++          padding: 12px 16px;
++        }
++
++        .dangerButton:hover,
++        .saveButton:hover {
++          transform: translateY(-1px);
++        }
++
++        .dangerButton:hover {
++          background: #862722;
++        }
++
++        .formActions {
++          display: flex;
++          justify-content: flex-end;
++          padding-top: 4px;
++        }
++
++        .saveButton {
++          background: #263f32;
++          box-shadow: 0 14px 30px rgba(38, 63, 50, 0.22);
++          color: #fffaf1;
++          padding: 13px 20px;
++        }
++
++        .saveButton:hover {
++          background: #1f3529;
++        }
++
++        @media (max-width: 720px) {
++          .careSettingsScreen {
++            padding: 28px 14px;
++          }
++
++          .settingsSection {
++            padding: 20px 16px;
++          }
++
++          .feedingRow,
++          .planGrid {
++            grid-template-columns: 1fr;
++          }
++
++          .feedingRow {
++            gap: 8px;
++          }
++
++          .timeField,
++          .timePlaceholder {
++            margin-left: 66px;
++            width: calc(100% - 66px);
++          }
++
++          .formActions {
++            justify-content: stretch;
++          }
++
++          .saveButton,
++          .dangerButton {
++            width: 100%;
++          }
++        }
++      `}</style>
++
++      <div className="settingsShell">
++        <header className="settingsHeader">
++          <p className="settingsEyebrow">Geode Care</p>
++          <h1 className="settingsTitle">Care Settings</h1>
++        </header>
++
++        <form className="settingsForm" onSubmit={(event) => event.preventDefault()}>
++          <section className="settingsSection" aria-labelledby="feedingScheduleTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="feedingScheduleTitle">Feeding Schedule</h2>
++            </header>
++
++            <div className="fieldStack">
++              {Object.entries(meals).map(([mealKey, meal]) => (
++                <div className="feedingRow" key={mealKey}>
++                  <label className="toggleLabel">
++                    <input
++                      checked={meal.enabled}
++                      className="toggleInput"
++                      onChange={(event) => updateMeal(mealKey, { enabled: event.target.checked })}
++                      type="checkbox"
++                    />
++                    <span className="toggleTrack" aria-hidden="true">
++                      <span className="toggleKnob" />
++                    </span>
++                    <span>{meal.label}</span>
++                  </label>
++
++                  {meal.enabled ? (
++                    <input
++                      aria-label={`${meal.label} feeding time`}
++                      className="timeField"
++                      onChange={(event) => updateMeal(mealKey, { time: event.target.value })}
++                      type="time"
++                      value={meal.time}
++                    />
++                  ) : (
++                    <span className="timePlaceholder">Paused</span>
++                  )}
++                </div>
++              ))}
++            </div>
++          </section>
++
++          <section className="settingsSection" aria-labelledby="notificationsTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="notificationsTitle">Notifications</h2>
++            </header>
++
++            <div className="fieldStack">
++              {notificationOptions.map((option) => (
++                <div className="checkboxRow" key={option}>
++                  <label className="checkboxLabel">
++                    <input
++                      checked={notifications[option]}
++                      className="checkboxInput"
++                      onChange={() => toggleNotification(option)}
++                      type="checkbox"
++                    />
++                    <span>{option}</span>
++                  </label>
++                </div>
++              ))}
++            </div>
++          </section>
++
++          <section className="settingsSection" aria-labelledby="defaultCarePlanTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="defaultCarePlanTitle">Default Care Plan</h2>
++            </header>
++
++            <div className="planGrid">
++              <label className="fieldGroup">
++                <span className="fieldLabel">Care plan</span>
++                <select
++                  className="textField"
++                  onChange={(event) => setCarePlan(event.target.value)}
++                  value={carePlan}
++                >
++                  <option>Basic</option>
++                  <option>Plus</option>
++                  <option>Premium</option>
++                </select>
++              </label>
++
++              <label className="fieldGroup">
++                <span className="fieldLabel">Daily activity goal (minutes)</span>
++                <input
++                  className="textField"
++                  min="0"
++                  onChange={(event) => setActivityGoal(event.target.value)}
++                  step="5"
++                  type="number"
++                  value={activityGoal}
++                />
++              </label>
++            </div>
++          </section>
++
++          <section className="settingsSection dangerSection" aria-labelledby="dangerZoneTitle">
++            <header className="sectionHeader">
++              <h2 className="sectionTitle" id="dangerZoneTitle">Danger Zone</h2>
++            </header>
++
++            <p className="dangerText">
++              This clears every pet rock profile, saved check-in, and historical care record from Geode.
++            </p>
++            <button className="dangerButton" type="button">Delete all rocks and care history</button>
++          </section>
++
++          <div className="formActions">
++            <button className="saveButton" type="submit">Save Changes</button>
++          </div>
++        </form>
++      </div>
++    </main>
++  );
++}
+
+2026-04-30T21:05:40.402283Z ERROR codex_core::session: failed to record rollout items: thread 019de034-fedb-7d71-bd83-a94e5605ce04 not found
+tokens used
+29,148
+Implemented [CareSettings.jsx](/Users/shaun/Developer/Projects/geode/without-wpds/src/screens/CareSettings.jsx:1).
+
+What changed:
+- Added the full Care Settings screen with four sections in order.
+- Added local state for feeding toggles/times, notification checkboxes, care plan, and activity goal.
+- Styled it self-contained with inline CSS and no UI libraries/icons.
+- Danger Zone is visually distinct with red treatment and destructive button.
+- Save button prevents default submit, as requested.
+
+Validation:
+- `npm run build` passed.
+- `npx eslint src/screens/CareSettings.jsx` passed.
+- `npm run lint` fails outside this change because it scans `.codex` plugin cache files with existing lint errors.
+- Dev server could not start in this sandbox: `listen EPERM 127.0.0.1:5173`.
+
+=== Post-codex: npm install ===
+npm install: OK
+=== Run complete ===
+Finished UTC: 2026-04-30T21:05:41Z
