@@ -61,12 +61,13 @@ geode/
 │   ├── without-wpds/
 │   └── with-wpds/
 ├── without-wpds/                             # React + Vite, no design system
-│   ├── CLAUDE.md
+│   ├── .codex/config.toml                    # empty config (no MCPs)
+│   ├── AGENTS.md
 │   ├── package.json
 │   └── src/screens/
 └── with-wpds/                                # React + Vite + WPDS MCP
-    ├── .mcp.json
-    ├── CLAUDE.md
+    ├── .codex/config.toml                    # wires up @wordpress/design-system-mcp
+    ├── AGENTS.md
     ├── package.json
     └── src/screens/
 ```
@@ -75,21 +76,31 @@ geode/
 
 The two folders are identical except for three things, all in the `with-wpds/` folder:
 
-1. A `.mcp.json` file that wires up the `@wordpress/design-system-mcp` server.
-2. A `CLAUDE.md` instructing the AI to use the WPDS MCP for all UI work.
+1. A `.codex/config.toml` file that wires up the `@wordpress/design-system-mcp` server.
+2. An `AGENTS.md` instructing the AI to use the WPDS MCP for all UI work.
 3. No pre-installed `@wordpress/*` packages — whatever the MCP tells the AI to install is what gets installed during generation.
 
-The `without-wpds/` folder has its own `CLAUDE.md` instructing the AI to build with plain HTML elements and its own CSS, no UI libraries.
+The `without-wpds/` folder has its own `AGENTS.md` instructing the AI to build with plain HTML elements and its own CSS, no UI libraries.
 
 Both folders start from the same `npm create vite@latest -- --template react` scaffold.
+
+## Agent harness
+
+We use **Codex CLI** (`codex exec`) rather than Claude Code for running the AI generations. Reasons:
+
+- **No inheritance.** Codex doesn't read `~/.claude/`, so none of Shaun's Claude Code MCPs, skills, or settings can confound the comparison. The `--ignore-user-config` and `--ignore-rules` flags add belt-and-suspenders isolation.
+- **Per-project MCP config** via `CODEX_HOME=<folder>/.codex codex exec ...` is the sanctioned way to scope tooling, so the WPDS-vs-no-WPDS distinction is configured at the right layer.
+- **Vendor-agnostic framing.** The workshop point ("MCP-equipped AI agents produce design-system-consistent UI") lands as a property of agent-with-MCP, not as a Claude-specific quirk.
+
+The orchestration (running Codex, capturing output, taking screenshots) happens from a Claude Code session, but the artifacts under comparison are all produced by Codex.
 
 ## Methodology
 
 These rules will appear on a workshop slide so the audience knows the comparison is honest.
 
 1. **Same prompt, verbatim.** Written in `prompts/` ahead of time, copy-pasted unchanged into both folders.
-2. **Same model.** Claude Opus 4.7 in both runs.
-3. **Fresh Claude Code conversation per screen.** No carryover, no shared context.
+2. **Same model.** Pinned at the Codex CLI default (`gpt-5-codex` or whatever the CLI defaults to at run time — captured in the transcript header for each run).
+3. **Fresh `codex exec` invocation per screen.** `--ephemeral` and per-folder `CODEX_HOME` ensure no carryover.
 4. **One-shot generation.** First output is the output. No follow-up "make it better" turns.
 5. **No human edits before screenshotting.** What AI shipped is what we show. If it's broken, we show it broken.
 6. **Transcripts saved.** Both conversations land in `transcripts/` for audit.
