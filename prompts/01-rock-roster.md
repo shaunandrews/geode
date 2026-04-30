@@ -18,5 +18,5 @@ Build a single screen component at `src/screens/RockRoster.jsx`. The screen is a
 
 ## Constraints
 
-- Build only `src/screens/RockRoster.jsx`. Do not modify anything else.
-- Follow the conventions described in this project's `AGENTS.md`.
+- Your primary deliverable is `src/screens/RockRoster.jsx`.
+- Follow the conventions described in this project's `AGENTS.md` (and any design direction in `DESIGN.md` if present), including any required setup steps and the list of files you are allowed to modify. Do not modify files that `AGENTS.md` does not authorize you to change.
