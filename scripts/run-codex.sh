@@ -74,8 +74,17 @@ CODEX_HOME="$WORK_DIR/.codex" \
 # touches the user's ~/.codex. We do NOT pass --ignore-user-config — that flag
 # would skip OUR scoped config.toml as well, defeating the WPDS MCP wiring.
 
+# Codex's workspace-write sandbox blocks network access, so any
+# `npm install` it tries to run inside the sandbox fails. If Codex modified
+# package.json, install the new dependencies here, outside the sandbox.
 {
   echo ""
+  echo "=== Post-codex: npm install ==="
+  if (cd "$WORK_DIR" && npm install --silent 2>&1); then
+    echo "npm install: OK"
+  else
+    echo "npm install: FAILED — investigate before screenshotting"
+  fi
   echo "=== Run complete ==="
   echo "Finished UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 } | tee -a "$TRANSCRIPT_PATH"

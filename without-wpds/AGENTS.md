@@ -13,9 +13,11 @@ This is a deliberately constrained project. The goal is to see what UI you produ
 
 ## Tech stack already in place
 
-- Vite + React (JSX, no TypeScript)
+- Vite + React 18 (JSX, no TypeScript)
 - A simple hash-based router in `src/App.jsx` that loads screens from `src/screens/`
 
-## Your task
+## Allowed edits
 
-Read the prompt provided to you and produce one file under `src/screens/`. Do not modify any other file.
+- `src/screens/<ScreenName>.jsx` — your primary deliverable.
+
+Do not modify any other file in the project.
