@@ -60,3 +60,21 @@ The with-wpds versions look like the same product. They look like a product that
 3. **Pre-install the system. Don't make the AI bootstrap it.** Network sandboxes block `npm install`, and peer-dep resolution is fragile.
 4. **Real design systems are always incomplete.** Engineer the AI's fallback behavior so missing primitives extend the system instead of breaking it.
 5. **The right baseline isn't "ugly vs pretty" — it's "consistent with the platform vs not."** Both versions of every screen in this experiment are visually polished. The without-wpds ones are just polished in three different directions.
+
+## Finding 6 — Different design systems pull the AI toward different products
+
+We added a third condition: shadcn/ui via the `shadcn` MCP, in `with-shadcn/`. Same prompts, same agent (Claude Code Opus 4.7), same isolation. The only variable is which design system the AI was given.
+
+The three results are visibly different products:
+
+| | Aesthetic | Fixture data flavor | What it looks like |
+|---|---|---|---|
+| Without DS | Warm cream, hand-rolled avatars, italic flavor copy, dark green CTA | Most playful (rock avatars, "Smooth and content" notes) | A bespoke startup pitch site |
+| With WPDS | Neutral surface, blue brand button, restrained pill badges | Most reserved | Belongs in wp-admin alongside Jetpack |
+| With shadcn | Geist Variable type, near-black foreground, tinted badges, generous whitespace | Earnest, no embellishment | Belongs alongside Linear and Vercel |
+
+**Three different design systems → three different products.** The "design system effect" isn't a single thing — each system has its own gravity. The AI bends toward whichever vocabulary you put in front of it.
+
+A second observation from this comparison: **shadcn ships the form primitives WPDS is missing** (Switch, Checkbox, Select, Input, Label all exist as real components). The Care Settings screen is the cleanest of the three with-shadcn outputs because Claude never has to fall back to hand-rolled-with-tokens — every form control is a real shadcn component. WPDS will get there; right now there's a visible difference in how complete the resulting code is.
+
+A third observation: **shadcn's distribution model (copy components into the project) maps cleanly onto AI agents.** The MCP told Claude what existed; if a screen had needed a component that wasn't pre-added, Claude would have run `npx shadcn@latest add <name>` to fetch it on demand. That is a fundamentally different pattern from "import from package" and it's worth showing on the slide as an alternative model.
