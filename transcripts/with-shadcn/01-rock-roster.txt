@@ -1,0 +1,22 @@
+=== Geode Claude run ===
+Condition:    with-shadcn
+Prompt:       01-rock-roster.md
+Working dir:  /Users/shaun/Developer/Projects/geode/with-shadcn
+MCP config:   /Users/shaun/Developer/Projects/geode/with-shadcn/.mcp.json
+Claude CLI:   2.1.126 (Claude Code)
+Git SHA:      fb5589c39bb8af7233017c324b4723bb9ae9528b
+Started UTC:  2026-05-01T17:40:04Z
+========================
+Created `src/screens/RockRoster.jsx` with:
+
+- **Header**: "Rock Roster" title, subtitle, and a primary `Button` "Add Rock" right-aligned.
+- **Table** wrapped in a `Card`, using shadcn's `Table` family with columns Name / Status / Last check-in / Action.
+- **Status badges** built on shadcn `Badge` (outline variant) with semantic color tints — green for Thriving, amber for Needs Attention, and `destructive`-token red for Vet Required, per DESIGN.md guidance.
+- **10 rocks** with a varied mix of statuses and relative check-in times.
+- **Per-row "Check In"** as a small `outline` Button (secondary action), keeping "Add Rock" as the only primary action on the surface.
+- Uses semantic Tailwind tokens (`bg-background`, `text-muted-foreground`, etc.), `cn()`, the `@/` alias, generous spacing, and `max-w-5xl` content width — no raw hex, no hand-rolled primitives, no edits outside the allowed files.
+
+=== Post-claude: npm install ===
+npm install: OK
+=== Run complete ===
+Finished UTC: 2026-05-01T17:40:31Z
