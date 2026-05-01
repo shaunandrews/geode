@@ -1,0 +1,794 @@
+=== Geode Codex run ===
+Condition:    with-wpds
+Prompt:       03-care-settings.md
+Working dir:  /Users/shaun/Developer/Projects/geode/with-wpds
+CODEX_HOME:   /Users/shaun/Developer/Projects/geode/with-wpds/.codex
+Codex CLI:    codex-cli 0.125.0
+Git SHA:      e75705d1b97b226f973868df162f3790aa63f840
+Started UTC:  2026-04-30T21:08:24Z
+========================
+Reading additional input from stdin...
+OpenAI Codex v0.125.0 (research preview)
+--------
+workdir: /Users/shaun/Developer/Projects/geode/with-wpds
+model: gpt-5.5
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR, /Users/shaun/Developer/Projects/geode/with-wpds, /Users/shaun/Developer/Projects/geode/with-wpds/.codex/memories]
+reasoning effort: none
+reasoning summaries: none
+session id: 019de038-b075-7022-85f4-3871c87bf625
+--------
+user
+# Build the Care Settings screen
+
+You are working in a Vite + React project for a fake product called **Geode**, a wellness platform for pet rocks (tagline: "Uncover your rock's inner wellness").
+
+Build a single screen component at `src/screens/CareSettings.jsx`. The screen is a form-heavy settings page.
+
+## Requirements
+
+The screen has a page header titled "Care Settings" and is organized into four clearly delimited sections, in this order:
+
+1. **Feeding Schedule** — three labeled toggles for "Morning", "Afternoon", and "Evening". When a toggle is on, show a time picker next to it (default times: 8:00, 13:00, 19:00).
+2. **Notifications** — four checkboxes:
+   - "Mood drops below threshold"
+   - "Missed check-in"
+   - "Weekly summary"
+   - "Vet reminders"
+3. **Default Care Plan** — a select dropdown with the options "Basic", "Plus", "Premium" (default "Plus"), and a number input labeled "Daily activity goal (minutes)" (default 30).
+4. **Danger Zone** — clearly visually distinguished from the rest of the form. Contains a destructive action button labeled "Delete all rocks and care history" with appropriate visual treatment (e.g., red).
+
+At the bottom of the form, a primary "Save Changes" button.
+
+The form does not need to actually save anything. Local React state is fine. Sensible defaults for every field.
+
+## Constraints
+
+- Your primary deliverable is `src/screens/CareSettings.jsx`.
+- Follow the conventions described in this project's `AGENTS.md` (and any design direction in `DESIGN.md` if present), including any required setup steps and the list of files you are allowed to modify. Do not modify files that `AGENTS.md` does not authorize you to change.
+codex
+I’ll use the required brainstorming workflow briefly, then check the project design guidance and WPDS component docs before editing the single allowed screen file.
+exec
+/bin/zsh -lc "sed -n '1,220p' /Users/shaun/.agents/skills/brainstorming/SKILL.md && pwd && rg --files -g 'DESIGN.md' -g 'src/screens/*.jsx' -g 'package.json'" in /Users/shaun/Developer/Projects/geode/with-wpds
+ succeeded in 0ms:
+---
+name: brainstorming
+description: "You MUST use this before any creative work - creating features, building components, adding functionality, or modifying behavior. Explores user intent, requirements and design before implementation."
+---
+
+# Brainstorming Ideas Into Designs
+
+Help turn ideas into fully formed designs and specs through natural collaborative dialogue.
+
+Start by understanding the current project context, then ask questions one at a time to refine the idea. Once you understand what you're building, present the design and get user approval.
+
+<HARD-GATE>
+Do NOT invoke any implementation skill, write any code, scaffold any project, or take any implementation action until you have presented a design and the user has approved it. This applies to EVERY project regardless of perceived simplicity.
+</HARD-GATE>
+
+## Anti-Pattern: "This Is Too Simple To Need A Design"
+
+Every project goes through this process. A todo list, a single-function utility, a config change — all of them. "Simple" projects are where unexamined assumptions cause the most wasted work. The design can be short (a few sentences for truly simple projects), but you MUST present it and get approval.
+
+## Checklist
+
+You MUST create a task for each of these items and complete them in order:
+
+1. **Explore project context** — check files, docs, recent commits
+2. **Offer visual companion** (if topic will involve visual questions) — this is its own message, not combined with a clarifying question. See the Visual Companion section below.
+3. **Ask clarifying questions** — one at a time, understand purpose/constraints/success criteria
+4. **Propose 2-3 approaches** — with trade-offs and your recommendation
+5. **Present design** — in sections scaled to their complexity, get user approval after each section
+6. **Write design doc** — save to `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md` and commit
+7. **Spec self-review** — quick inline check for placeholders, contradictions, ambiguity, scope (see below)
+8. **User reviews written spec** — ask user to review the spec file before proceeding
+9. **Transition to implementation** — invoke writing-plans skill to create implementation plan
+
+## Process Flow
+
+```dot
+digraph brainstorming {
+    "Explore project context" [shape=box];
+    "Visual questions ahead?" [shape=diamond];
+    "Offer Visual Companion\n(own message, no other content)" [shape=box];
+    "Ask clarifying questions" [shape=box];
+    "Propose 2-3 approaches" [shape=box];
+    "Present design sections" [shape=box];
+    "User approves design?" [shape=diamond];
+    "Write design doc" [shape=box];
+    "Spec self-review\n(fix inline)" [shape=box];
+    "User reviews spec?" [shape=diamond];
+    "Invoke writing-plans skill" [shape=doublecircle];
+
+    "Explore project context" -> "Visual questions ahead?";
+    "Visual questions ahead?" -> "Offer Visual Companion\n(own message, no other content)" [label="yes"];
+    "Visual questions ahead?" -> "Ask clarifying questions" [label="no"];
+    "Offer Visual Companion\n(own message, no other content)" -> "Ask clarifying questions";
+    "Ask clarifying questions" -> "Propose 2-3 approaches";
+    "Propose 2-3 approaches" -> "Present design sections";
+    "Present design sections" -> "User approves design?";
+    "User approves design?" -> "Present design sections" [label="no, revise"];
+    "User approves design?" -> "Write design doc" [label="yes"];
+    "Write design doc" -> "Spec self-review\n(fix inline)";
+    "Spec self-review\n(fix inline)" -> "User reviews spec?";
+    "User reviews spec?" -> "Write design doc" [label="changes requested"];
+    "User reviews spec?" -> "Invoke writing-plans skill" [label="approved"];
+}
+```
+
+**The terminal state is invoking writing-plans.** Do NOT invoke frontend-design, mcp-builder, or any other implementation skill. The ONLY skill you invoke after brainstorming is writing-plans.
+
+## The Process
+
+**Understanding the idea:**
+
+- Check out the current project state first (files, docs, recent commits)
+- Before asking detailed questions, assess scope: if the request describes multiple independent subsystems (e.g., "build a platform with chat, file storage, billing, and analytics"), flag this immediately. Don't spend questions refining details of a project that needs to be decomposed first.
+- If the project is too large for a single spec, help the user decompose into sub-projects: what are the independent pieces, how do they relate, what order should they be built? Then brainstorm the first sub-project through the normal design flow. Each sub-project gets its own spec → plan → implementation cycle.
+- For appropriately-scoped projects, ask questions one at a time to refine the idea
+- Prefer multiple choice questions when possible, but open-ended is fine too
+- Only one question per message - if a topic needs more exploration, break it into multiple questions
+- Focus on understanding: purpose, constraints, success criteria
+
+**Exploring approaches:**
+
+- Propose 2-3 different approaches with trade-offs
+- Present options conversationally with your recommendation and reasoning
+- Lead with your recommended option and explain why
+
+**Presenting the design:**
+
+- Once you believe you understand what you're building, present the design
+- Scale each section to its complexity: a few sentences if straightforward, up to 200-300 words if nuanced
+- Ask after each section whether it looks right so far
+- Cover: architecture, components, data flow, error handling, testing
+- Be ready to go back and clarify if something doesn't make sense
+
+**Design for isolation and clarity:**
+
+- Break the system into smaller units that each have one clear purpose, communicate through well-defined interfaces, and can be understood and tested independently
+- For each unit, you should be able to answer: what does it do, how do you use it, and what does it depend on?
+- Can someone understand what a unit does without reading its internals? Can you change the internals without breaking consumers? If not, the boundaries need work.
+- Smaller, well-bounded units are also easier for you to work with - you reason better about code you can hold in context at once, and your edits are more reliable when files are focused. When a file grows large, that's often a signal that it's doing too much.
+
+**Working in existing codebases:**
+
+- Explore the current structure before proposing changes. Follow existing patterns.
+- Where existing code has problems that affect the work (e.g., a file that's grown too large, unclear boundaries, tangled responsibilities), include targeted improvements as part of the design - the way a good developer improves code they're working in.
+- Don't propose unrelated refactoring. Stay focused on what serves the current goal.
+
+## After the Design
+
+**Documentation:**
+
+- Write the validated design (spec) to `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
+  - (User preferences for spec location override this default)
+- Use elements-of-style:writing-clearly-and-concisely skill if available
+- Commit the design document to git
+
+**Spec Self-Review:**
+After writing the spec document, look at it with fresh eyes:
+
+1. **Placeholder scan:** Any "TBD", "TODO", incomplete sections, or vague requirements? Fix them.
+2. **Internal consistency:** Do any sections contradict each other? Does the architecture match the feature descriptions?
+3. **Scope check:** Is this focused enough for a single implementation plan, or does it need decomposition?
+4. **Ambiguity check:** Could any requirement be interpreted two different ways? If so, pick one and make it explicit.
+
+Fix any issues inline. No need to re-review — just fix and move on.
+
+**User Review Gate:**
+After the spec review loop passes, ask the user to review the written spec before proceeding:
+
+> "Spec written and committed to `<path>`. Please review it and let me know if you want to make any changes before we start writing out the implementation plan."
+
+Wait for the user's response. If they request changes, make them and re-run the spec review loop. Only proceed once the user approves.
+
+**Implementation:**
+
+- Invoke the writing-plans skill to create a detailed implementation plan
+- Do NOT invoke any other skill. writing-plans is the next step.
+
+## Key Principles
+
+- **One question at a time** - Don't overwhelm with multiple questions
+- **Multiple choice preferred** - Easier to answer than open-ended when possible
+- **YAGNI ruthlessly** - Remove unnecessary features from all designs
+- **Explore alternatives** - Always propose 2-3 approaches before settling
+- **Incremental validation** - Present design, get approval before moving on
+- **Be flexible** - Go back and clarify when something doesn't make sense
+
+## Visual Companion
+
+A browser-based companion for showing mockups, diagrams, and visual options during brainstorming. Available as a tool — not a mode. Accepting the companion means it's available for questions that benefit from visual treatment; it does NOT mean every question goes through the browser.
+
+**Offering the companion:** When you anticipate that upcoming questions will involve visual content (mockups, layouts, diagrams), offer it once for consent:
+> "Some of what we're working on might be easier to explain if I can show it to you in a web browser. I can put together mockups, diagrams, comparisons, and other visuals as we go. This feature is still new and can be token-intensive. Want to try it? (Requires opening a local URL)"
+
+**This offer MUST be its own message.** Do not combine it with clarifying questions, context summaries, or any other content. The message should contain ONLY the offer above and nothing else. Wait for the user's response before continuing. If they decline, proceed with text-only brainstorming.
+
+**Per-question decision:** Even after the user accepts, decide FOR EACH QUESTION whether to use the browser or the terminal. The test: **would the user understand this better by seeing it than reading it?**
+
+- **Use the browser** for content that IS visual — mockups, wireframes, layout comparisons, architecture diagrams, side-by-side visual designs
+- **Use the terminal** for content that is text — requirements questions, conceptual choices, tradeoff lists, A/B/C/D text options, scope decisions
+
+A question about a UI topic is not automatically a visual question. "What does personality mean in this context?" is a conceptual question — use the terminal. "Which wizard layout works better?" is a visual question — use the browser.
+
+If they agree to the companion, read the detailed guide before proceeding:
+`skills/brainstorming/visual-companion.md`
+/Users/shaun/Developer/Projects/geode/with-wpds
+src/screens/RockRoster.jsx
+src/screens/WellnessDashboard.jsx
+DESIGN.md
+package.json
+
+codex
+I’ve confirmed this is a narrow single-screen change, but the active brainstorming skill has a hard approval gate before code edits. I’m going to gather the design and component constraints now, then I’ll present a compact implementation design for approval.
+exec
+/bin/zsh -lc "sed -n '1,240p' DESIGN.md" in /Users/shaun/Developer/Projects/geode/with-wpds
+ succeeded in 0ms:
+# Geode — Design Direction
+
+> Uncover your rock's inner wellness.
+
+## What Geode is
+
+A wellness platform for pet rocks. The product takes itself seriously even though the subject is absurd — that earnestness is the point. Geode should feel like a real, considered software product its (imaginary) users would trust to look after their (real) rocks.
+
+## Visual tone
+
+- **WordPress-admin-native.** Geode should feel like it belongs alongside Jetpack, Woo, and the WordPress block editor. Calm, professional, restrained. Nothing flashy.
+- **Confident hierarchy.** The user should always know what's primary on a screen. One primary action per surface. Section headings carry weight. Body content is dense but breathable.
+- **Honest empty space.** WordPress UI uses generous spacing. Don't crowd content to fill the viewport.
+- **Earnest, not winking.** Even though the product is silly, the UI is not. No emoji decoration, no playful illustrations, no "fun" capitalization. Treat rocks like clients.
+
+## Color
+
+- Always use **semantic** WPDS color tokens (e.g. `--wpds-color-fg-content-primary`, `--wpds-color-bg-surface-primary`, `--wpds-color-bg-interactive-brand-strong`) rather than primitive tokens (`--wpds-color-blue-500`).
+- Status pills (`Thriving`, `Needs Attention`, `Vet Required`) should use the system's semantic status colors — green for healthy/positive, amber/yellow for warnings, red/crimson for danger or attention-required. Use the appropriate `--wpds-color-fg-status-*` and `--wpds-color-bg-status-*` tokens that the MCP exposes.
+- Destructive actions (the "Delete all rocks and care history" button in the danger zone) use the danger/destructive semantic tokens.
+- Background hierarchy: page background (subtle), card/section background (one step up), input background (cleanest white/equivalent).
+
+## Typography
+
+- Use only the WPDS type-scale tokens. No raw font sizes.
+- Page titles: WPDS heading-large. Section titles: heading-medium or -small.
+- Body copy: WPDS body-medium for primary text, body-small for hints/subtitles.
+- Numerics in stat cards (e.g. `8.4 / 10`) should be visually prominent — use the largest WPDS heading or a dedicated display token if the MCP exposes one.
+
+## Spacing & layout
+
+- Use the WPDS spacing scale tokens (`--wpds-dimension-padding-*`, `--wpds-dimension-spacing-*`) for all paddings, margins, and gaps. No raw `px` values.
+- Generous whitespace between sections. WordPress admin breathes — Geode should too.
+- Forms: labels above inputs (not inline), clear section dividers, save action pinned in a consistent position.
+- Stat cards: equal width in a row, identical internal padding, consistent metric → trend layout.
+- Tables: comfortable row height, subtle row dividers (use border tokens), zebra striping only if the MCP provides a token-supported pattern for it.
+
+## Components
+
+When the MCP exposes a WPDS component, use it. Hand-rolling these is forbidden:
+
+- Buttons (`Button` from `@wordpress/ui`) — for both `Add Rock` and per-row `Check In` and `Save Changes` and the destructive `Delete all rocks…`.
+- Form inputs — text, number, time, select, checkbox, radio, toggle/switch.
+- Cards / surfaces.
+- Tables / data tables (use `@wordpress/admin-ui` if the MCP recommends it for tabular data).
+- Headings, badges/pills if WPDS provides them.
+
+If you need something WPDS doesn't have (e.g. a tiny SVG sparkline chart), build it inline and tokenize the styling — never inline raw hex colors.
+
+## What success looks like
+
+When Shaun screenshots a Geode screen and drops it next to the Jetpack admin or the block editor settings panel, the visual language should feel related — same family, same constraints, same restraint. Not pixel-identical, but visibly the same design system.
+
+When he drops it next to a raw HTML form, the difference should be unmistakable.
+
+exec
+/bin/zsh -lc "sed -n '1,220p' src/screens/WellnessDashboard.jsx" in /Users/shaun/Developer/Projects/geode/with-wpds
+exec
+/bin/zsh -lc "sed -n '1,220p' src/screens/RockRoster.jsx" in /Users/shaun/Developer/Projects/geode/with-wpds
+ succeeded in 0ms:
+import { Card, Stack, Text } from '@wordpress/ui';
+
+const stats = [
+	{
+		label: 'Average Mood',
+		value: '8.4 / 10',
+		trend: '+0.3 vs last week',
+		tone: 'positive',
+	},
+	{
+		label: 'Weekly Activity',
+		value: '23',
+		trend: '+5 vs last week',
+		tone: 'positive',
+	},
+	{
+		label: 'Vet Visits This Month',
+		value: '2',
+		trend: '1 routine, 1 follow-up',
+		tone: 'neutral',
+	},
+];
+
+const moodData = [
+	{ day: 'Mon', score: 7.8 },
+	{ day: 'Tue', score: 8.1 },
+	{ day: 'Wed', score: 8.3 },
+	{ day: 'Thu', score: 7.9 },
+	{ day: 'Fri', score: 8.6 },
+	{ day: 'Sat', score: 8.8 },
+	{ day: 'Sun', score: 8.4 },
+];
+
+const chart = {
+	width: 700,
+	height: 260,
+	top: 24,
+	right: 20,
+	bottom: 44,
+	left: 38,
+	maxScore: 10,
+};
+
+const chartInnerHeight = chart.height - chart.top - chart.bottom;
+const barWidth = 54;
+const barGap =
+	( chart.width - chart.left - chart.right - barWidth * moodData.length ) /
+	( moodData.length - 1 );
+
+const styles = {
+	page: {
+		minHeight: '100vh',
+		background: 'var(--wpds-color-bg-surface-neutral-weak)',
+		color: 'var(--wpds-color-fg-content-neutral)',
+		fontFamily: 'var(--wpds-typography-font-family-body)',
+		padding: 'var(--wpds-dimension-padding-2xl)',
+	},
+	shell: {
+		maxWidth: 'var(--wpds-dimension-surface-width-2xl)',
+		marginInline: 'auto',
+	},
+	header: {
+		marginBlockEnd: 'var(--wpds-dimension-gap-xl)',
+	},
+	subtitle: {
+		color: 'var(--wpds-color-fg-content-neutral-weak)',
+		marginBlockStart: 'var(--wpds-dimension-gap-xs)',
+	},
+	statGrid: {
+		display: 'grid',
+		gap: 'var(--wpds-dimension-gap-lg)',
+		gridTemplateColumns:
+			'repeat(auto-fit, minmax(var(--wpds-dimension-surface-width-xs), 1fr))',
+	},
+	statContent: {
+		minHeight: 'calc(var(--wpds-dimension-base) * 24)',
+	},
+	statLabel: {
+		color: 'var(--wpds-color-fg-content-neutral-weak)',
+	},
+	statValue: {
+		marginBlockStart: 'var(--wpds-dimension-gap-md)',
+	},
+	statTrend: {
+		color: 'var(--wpds-color-fg-content-neutral-weak)',
+		marginBlockStart: 'var(--wpds-dimension-gap-sm)',
+	},
+	positiveTrend: {
+		color: 'var(--wpds-color-fg-content-success)',
+	},
+	chartHeader: {
+		marginBlockEnd: 'var(--wpds-dimension-gap-lg)',
+	},
+	chartDescription: {
+		color: 'var(--wpds-color-fg-content-neutral-weak)',
+		marginBlockStart: 'var(--wpds-dimension-gap-xs)',
+	},
+	chartWrap: {
+		overflowX: 'auto',
+	},
+	chartSvg: {
+		display: 'block',
+		minWidth: 'var(--wpds-dimension-surface-width-lg)',
+		width: '100%',
+	},
+};
+
+function StatCard( { label, value, trend, tone } ) {
+	const trendStyle =
+		tone === 'positive'
+			? { ...styles.statTrend, ...styles.positiveTrend }
+			: styles.statTrend;
+
+	return (
+		<Card.Root render={ <section aria-label={ label } /> }>
+			<Card.Content>
+				<Stack direction="column" justify="space-between" style={ styles.statContent }>
+					<div>
+						<Text variant="heading-sm" render={ <h2 /> } style={ styles.statLabel }>
+							{ label }
+						</Text>
+						<Text variant="heading-2xl" render={ <p /> } style={ styles.statValue }>
+							{ value }
+						</Text>
+					</div>
+					<Text variant="body-sm" render={ <p /> } style={ trendStyle }>
+						{ trend }
+					</Text>
+				</Stack>
+			</Card.Content>
+		</Card.Root>
+	);
+}
+
+export default function WellnessDashboard() {
+	return (
+		<main style={ styles.page }>
+			<Stack direction="column" gap="xl" style={ styles.shell }>
+				<header style={ styles.header }>
+					<Text variant="heading-xl" render={ <h1 /> }>
+						Wellness Dashboard
+					</Text>
+					<Text variant="body-md" render={ <p /> } style={ styles.subtitle }>
+						This week at a glance
+					</Text>
+				</header>
+
+				<div style={ styles.statGrid }>
+					{ stats.map( ( stat ) => (
+						<StatCard key={ stat.label } { ...stat } />
+					) ) }
+				</div>
+
+				<Card.Root render={ <section aria-labelledby="mood-chart-title" /> }>
+					<Card.Content>
+						<div style={ styles.chartHeader }>
+							<Text variant="heading-lg" render={ <h2 id="mood-chart-title" /> }>
+								Average Daily Mood
+							</Text>
+							<Text
+								variant="body-sm"
+								render={ <p /> }
+								style={ styles.chartDescription }
+							>
+								Last 7 days, scored out of 10
+							</Text>
+						</div>
+
+						<div style={ styles.chartWrap }>
+							<svg
+								role="img"
+								aria-label="Average daily mood for the last 7 days"
+								viewBox={ `0 0 ${ chart.width } ${ chart.height }` }
+								style={ styles.chartSvg }
+							>
+								<line
+									x1={ chart.left }
+									y1={ chart.top }
+									x2={ chart.left }
+									y2={ chart.height - chart.bottom }
+									stroke="var(--wpds-color-stroke-surface-neutral-weak)"
+									strokeWidth="1"
+								/>
+								<line
+									x1={ chart.left }
+									y1={ chart.height - chart.bottom }
+									x2={ chart.width - chart.right }
+									y2={ chart.height - chart.bottom }
+									stroke="var(--wpds-color-stroke-surface-neutral)"
+									strokeWidth="1"
+								/>
+								{ [ 5, 10 ].map( ( score ) => {
+									const y =
+										chart.top +
+										chartInnerHeight -
+										( score / chart.maxScore ) * chartInnerHeight;
+
+									return (
+										<g key={ score }>
+											<line
+												x1={ chart.left }
+												y1={ y }
+												x2={ chart.width - chart.right }
+												y2={ y }
+												stroke="var(--wpds-color-stroke-surface-neutral-weak)"
+												strokeWidth="1"
+											/>
+											<text
+												x={ chart.left - 12 }
+												y={ y + 4 }
+												fill="var(--wpds-color-fg-content-neutral-weak)"
+												fontFamily="var(--wpds-typography-font-family-body)"
+												fontSize="var(--wpds-typography-font-size-sm)"
+												textAnchor="end"
+											>
+												{ score }
+											</text>
+										</g>
+									);
+								} ) }
+
+ succeeded in 0ms:
+import { Badge, Button, Card, Stack, Text } from '@wordpress/ui';
+
+const rocks = [
+	{
+		name: 'Pebbles',
+		status: 'Thriving',
+		lastCheckIn: '2 days ago',
+	},
+	{
+		name: 'Boulder Jr.',
+		status: 'Needs Attention',
+		lastCheckIn: '1 hour ago',
+	},
+	{
+		name: 'Granite Smith',
+		status: 'Thriving',
+		lastCheckIn: '5 days ago',
+	},
+	{
+		name: 'Slate',
+		status: 'Vet Required',
+		lastCheckIn: '3 hours ago',
+	},
+	{
+		name: 'Basalt',
+		status: 'Thriving',
+		lastCheckIn: 'Yesterday',
+	},
+	{
+		name: 'Marble Mae',
+		status: 'Needs Attention',
+		lastCheckIn: '4 days ago',
+	},
+	{
+		name: 'Quartz',
+		status: 'Thriving',
+		lastCheckIn: '12 minutes ago',
+	},
+	{
+		name: 'Obsidian',
+		status: 'Vet Required',
+		lastCheckIn: '1 week ago',
+	},
+];
+
+const statusIntent = {
+	Thriving: 'stable',
+	'Needs Attention': 'medium',
+	'Vet Required': 'high',
+};
+
+const styles = {
+	page: {
+		minHeight: '100vh',
+		background: 'var(--wpds-color-bg-surface-neutral-weak)',
+		color: 'var(--wpds-color-fg-content-neutral)',
+		fontFamily: 'var(--wpds-typography-font-family-body)',
+		padding: 'var(--wpds-dimension-padding-2xl)',
+	},
+	shell: {
+		maxWidth: 'var(--wpds-dimension-surface-width-2xl)',
+		marginInline: 'auto',
+	},
+	header: {
+		marginBlockEnd: 'var(--wpds-dimension-gap-xl)',
+	},
+	titleGroup: {
+		minWidth: 'min(var(--wpds-dimension-surface-width-xs), 100%)',
+	},
+	subtitle: {
+		color: 'var(--wpds-color-fg-content-neutral-weak)',
+		marginBlockStart: 'var(--wpds-dimension-gap-xs)',
+	},
+	tableWrap: {
+		overflowX: 'auto',
+	},
+	table: {
+		width: '100%',
+		borderCollapse: 'collapse',
+		minWidth: 'var(--wpds-dimension-surface-width-md)',
+	},
+	headCell: {
+		borderBlockEnd:
+			'var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral)',
+		color: 'var(--wpds-color-fg-content-neutral-weak)',
+		fontFamily: 'var(--wpds-typography-font-family-body)',
+		fontSize: 'var(--wpds-typography-font-size-sm)',
+		fontWeight: 'var(--wpds-typography-font-weight-medium)',
+		lineHeight: 'var(--wpds-typography-line-height-sm)',
+		paddingBlock: 'var(--wpds-dimension-padding-sm)',
+		paddingInline: 'var(--wpds-dimension-padding-md)',
+		textAlign: 'left',
+		whiteSpace: 'nowrap',
+	},
+	rowCell: {
+		borderBlockEnd:
+			'var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak)',
+		fontFamily: 'var(--wpds-typography-font-family-body)',
+		fontSize: 'var(--wpds-typography-font-size-md)',
+		lineHeight: 'var(--wpds-typography-line-height-md)',
+		paddingBlock: 'var(--wpds-dimension-padding-md)',
+		paddingInline: 'var(--wpds-dimension-padding-md)',
+		verticalAlign: 'middle',
+	},
+	nameCell: {
+		color: 'var(--wpds-color-fg-content-neutral)',
+		fontWeight: 'var(--wpds-typography-font-weight-medium)',
+	},
+	mutedCell: {
+		color: 'var(--wpds-color-fg-content-neutral-weak)',
+	},
+	actionCell: {
+		textAlign: 'right',
+	},
+	actionHeader: {
+		textAlign: 'right',
+	},
+};
+
+export default function RockRoster() {
+	return (
+		<main style={ styles.page }>
+			<Stack direction="column" gap="xl" style={ styles.shell }>
+				<Stack
+					align="flex-start"
+					justify="space-between"
+					wrap="wrap"
+					gap="md"
+					style={ styles.header }
+				>
+					<div style={ styles.titleGroup }>
+						<Text variant="heading-xl" render={ <h1 /> }>
+							Rock Roster
+						</Text>
+						<Text variant="body-md" render={ <p /> } style={ styles.subtitle }>
+							Track every rock&apos;s wellness journey
+						</Text>
+					</div>
+					<Button variant="solid" tone="brand">
+						Add Rock
+					</Button>
+				</Stack>
+
+				<Card.Root render={ <section aria-label="Rock roster list" /> }>
+					<Card.Content>
+						<div style={ styles.tableWrap }>
+							<table style={ styles.table }>
+								<thead>
+									<tr>
+										<th scope="col" style={ styles.headCell }>
+											Name
+										</th>
+										<th scope="col" style={ styles.headCell }>
+											Status
+										</th>
+										<th scope="col" style={ styles.headCell }>
+											Last check-in
+										</th>
+										<th
+											scope="col"
+											style={ { ...styles.headCell, ...styles.actionHeader } }
+										>
+											Action
+										</th>
+									</tr>
+								</thead>
+								<tbody>
+									{ rocks.map( ( rock ) => (
+										<tr key={ rock.name }>
+											<td style={ { ...styles.rowCell, ...styles.nameCell } }>
+												{ rock.name }
+											</td>
+											<td style={ styles.rowCell }>
+												<Badge intent={ statusIntent[ rock.status ] }>
+													{ rock.status }
+												</Badge>
+											</td>
+											<td style={ { ...styles.rowCell, ...styles.mutedCell } }>
+												{ rock.lastCheckIn }
+											</td>
+											<td style={ { ...styles.rowCell, ...styles.actionCell } }>
+												<Button variant="outline" tone="neutral" size="compact">
+													Check In
+												</Button>
+											</td>
+										</tr>
+									) ) }
+								</tbody>
+							</table>
+						</div>
+					</Card.Content>
+				</Card.Root>
+			</Stack>
+		</main>
+	);
+}
+
+exec
+/bin/zsh -lc 'cat package.json' in /Users/shaun/Developer/Projects/geode/with-wpds
+ succeeded in 0ms:
+{
+  "name": "with-wpds",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@wordpress/theme": "^0.12.0",
+    "@wordpress/ui": "^0.12.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^6.0.1",
+    "eslint": "^10.2.1",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.5.0",
+    "vite": "^8.0.10"
+  }
+}
+
+mcp: wpds/get_components started
+mcp: wpds/get_components (completed)
+mcp: wpds/get_design_tokens started
+mcp: wpds/get_design_tokens (completed)
+mcp: wpds/get_component_details started
+mcp: wpds/get_component_details (completed)
+mcp: wpds/get_component_details started
+mcp: wpds/get_component_details (completed)
+mcp: wpds/get_component_details started
+mcp: wpds/get_component_details (completed)
+mcp: wpds/get_component_details started
+mcp: wpds/get_component_details (completed)
+mcp: wpds/get_component_details started
+mcp: wpds/get_component_details (completed)
+mcp: wpds/get_component_details started
+mcp: wpds/get_component_details (completed)
+codex
+I’ve got the shape:
+
+Recommended approach: one self-contained `CareSettings.jsx` using `@wordpress/ui` for `Card`, `Stack`, `Text`, and `Button`, with native form controls where WPDS MCP points to legacy `@wordpress/components` controls but project rules forbid that package. Styling will use only `--wpds-*` tokens.
+
+Design:
+- Page shell matches existing screens: neutral weak background, centered 2xl width, WPDS heading.
+- Four card-backed sections with clear headings.
+- Feeding rows use accessible checkbox-style toggles and native `time` inputs shown only when enabled.
+- Notifications use checkbox inputs.
+- Care plan uses native `select` and `number` inputs.
+- Danger Zone uses error surface/stroke/content tokens and an error-tone destructive `Button`.
+- Bottom save action is a primary brand `Button`.
+
+Because `AGENTS.md` restricts edits to `src/screens/CareSettings.jsx`, I will not create the brainstorming spec doc or commit it. Approve this design and I’ll implement the screen in that single file.
+2026-04-30T21:08:57.681813Z ERROR codex_core::session: failed to record rollout items: thread 019de038-b075-7022-85f4-3871c87bf625 not found
+tokens used
+26,121
+I’ve got the shape:
+
+Recommended approach: one self-contained `CareSettings.jsx` using `@wordpress/ui` for `Card`, `Stack`, `Text`, and `Button`, with native form controls where WPDS MCP points to legacy `@wordpress/components` controls but project rules forbid that package. Styling will use only `--wpds-*` tokens.
+
+Design:
+- Page shell matches existing screens: neutral weak background, centered 2xl width, WPDS heading.
+- Four card-backed sections with clear headings.
+- Feeding rows use accessible checkbox-style toggles and native `time` inputs shown only when enabled.
+- Notifications use checkbox inputs.
+- Care plan uses native `select` and `number` inputs.
+- Danger Zone uses error surface/stroke/content tokens and an error-tone destructive `Button`.
+- Bottom save action is a primary brand `Button`.
+
+Because `AGENTS.md` restricts edits to `src/screens/CareSettings.jsx`, I will not create the brainstorming spec doc or commit it. Approve this design and I’ll implement the screen in that single file.
+
+=== Post-codex: npm install ===
+npm install: OK
+=== Run complete ===
+Finished UTC: 2026-04-30T21:08:58Z
