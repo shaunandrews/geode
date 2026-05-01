@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "wpds": {
+      "command": "npx",
+      "args": ["-y", "@wordpress/design-system-mcp"]
+    }
+  }
+}

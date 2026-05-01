@@ -1,3 +1,9 @@
 [mcp_servers.wpds]
 command = "npx"
 args = ["-y", "@wordpress/design-system-mcp"]
+
+[projects."/Users/shaun/Developer/Projects/geode"]
+trust_level = "trusted"
+
+[plugins."github@openai-curated"]
+enabled = true
