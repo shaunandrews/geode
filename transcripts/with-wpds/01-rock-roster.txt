@@ -1,0 +1,25 @@
+=== Geode Claude run ===
+Condition:    with-wpds
+Prompt:       01-rock-roster.md
+Working dir:  /Users/shaun/Developer/Projects/geode/with-wpds
+MCP config:   /Users/shaun/Developer/Projects/geode/with-wpds/.mcp.json
+Claude CLI:   2.1.126 (Claude Code)
+Git SHA:      7bda5b32e31ab42a3a4026c54eee3213f7b62b56
+Started UTC:  2026-05-01T14:50:28Z
+========================
+Syntax is valid. The screen is built at `src/screens/RockRoster.jsx`.
+
+Summary of what I built:
+
+- **Header**: `Rock Roster` page title (`Text` heading-xl) with subtitle "Track every rock's wellness journey." and a primary `Button` ("Add Rock") aligned right via `Stack` with `justify="space-between"`.
+- **Table**: wrapped in `Card.Root` / `Card.Content`, with columns Name, Status, Last check-in, and a per-row action.
+- **Status pills**: `Badge` from `@wordpress/ui`, mapped to semantic intents — `stable` (Thriving), `medium` (Needs Attention), `high` (Vet Required).
+- **Per-row action**: secondary `Button` labeled "Check In".
+- **Fixture data**: 10 rocks with a varied mix of all three statuses (Pebbles, Boulder Jr., Granite Smith, Slate, Marble, Flint, Obsidian, Quartzy, Sandy, Limestone Lou).
+- **Tokens only**: all spacing, borders, colors, font sizes/weights use `--wpds-*` semantic tokens (surface backgrounds, neutral-weak content for subtitles/timestamps, stroke tokens for row dividers, padding/gap dimension tokens).
+- All components imported from `@wordpress/ui` (Badge, Button, Card, Stack, Text); only `src/screens/RockRoster.jsx` was created — no other files modified.
+
+=== Post-claude: npm install ===
+npm install: OK
+=== Run complete ===
+Finished UTC: 2026-05-01T14:51:38Z
